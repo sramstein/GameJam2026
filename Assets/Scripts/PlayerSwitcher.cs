@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using Blocks.Attack;
@@ -26,11 +27,26 @@ namespace Game
         [SerializeField] float secondCharacterJumpMultiplier = 1.35f;
         [SerializeField] float restartDelayOnDeath = 3f;
         [SerializeField] float menuReturnDelayOnWin = 1.5f;
+        [SerializeField] string cratePusherName = "Watermelon";
+        [SerializeField] AudioClip switchCharacterClip;
+        [SerializeField] AudioClip musicClip;
+        [SerializeField] AudioClip deathClip;
+        [SerializeField, Range(0f, 1f)] float sfxVolume = 0.8f;
+        [SerializeField, Range(0f, 1f)] float musicVolume = 0.6f;
+
+        struct CrateState
+        {
+            public Rigidbody2D Body;
+            public RigidbodyConstraints2D DefaultConstraints;
+        }
 
         int m_CurrentIndex = -1;
         bool m_IsRestarting;
         bool m_HasCompletedLevel;
         Sprite[] m_Avatars;
+        AudioSource m_SfxSource;
+        AudioSource m_MusicSource;
+        readonly List<CrateState> m_Crates = new();
 
         void Awake()
         {
@@ -64,7 +80,9 @@ namespace Game
             }
             if (cameraFeedback == null) cameraFeedback = FindAnyObjectByType<CameraFeedback>();
             if (levelAudio == null) levelAudio = FindAnyObjectByType<LevelAudio>();
+            SetupAudio();
             FruitExit.AllReached += HandleExitsReached;
+            CachePushableCrates();
 
             if (characters == null || characters.Count == 0) return;
 
@@ -160,6 +178,10 @@ namespace Game
 
             m_CurrentIndex = nextIndex;
             ApplyActiveCharacter(next);
+            if (m_SfxSource != null && switchCharacterClip != null)
+            {
+                m_SfxSource.PlayOneShot(switchCharacterClip, sfxVolume);
+            }
         }
 
         void ResolveCharacters()
@@ -195,6 +217,13 @@ namespace Game
         {
             if (m_IsRestarting || m_HasCompletedLevel) return;
             m_IsRestarting = true;
+            UpdateCratePushAccess(null);
+
+            if (levelAudio == null)
+            {
+                if (m_MusicSource != null && m_MusicSource.isPlaying) m_MusicSource.Stop();
+                if (m_SfxSource != null && deathClip != null) m_SfxSource.PlayOneShot(deathClip, sfxVolume);
+            }
 
             if (characters != null)
             {
@@ -312,6 +341,7 @@ namespace Game
 
         void ApplyActiveCharacter(BuildingBlocksCharacter target)
         {
+            UpdateCratePushAccess(target);
             if (cameraFeedback != null) cameraFeedback.SetTarget(target.transform);
             if (playerHud != null)
             {
@@ -323,6 +353,73 @@ namespace Game
                 UpdateButtonLabel();
             }
             if (levelAudio != null) levelAudio.SetPlayer(target);
+        }
+
+        void SetupAudio()
+        {
+            if (switchCharacterClip == null) switchCharacterClip = Resources.Load<AudioClip>("Audio/Switch");
+            if (musicClip == null) musicClip = Resources.Load<AudioClip>("Audio/Music");
+            if (deathClip == null) deathClip = Resources.Load<AudioClip>("Audio/Death");
+
+            if (switchCharacterClip != null || deathClip != null)
+            {
+                m_SfxSource = gameObject.AddComponent<AudioSource>();
+                m_SfxSource.playOnAwake = false;
+                m_SfxSource.spatialBlend = 0f;
+            }
+
+            if (levelAudio == null && musicClip != null)
+            {
+                m_MusicSource = gameObject.AddComponent<AudioSource>();
+                m_MusicSource.clip = musicClip;
+                m_MusicSource.volume = musicVolume;
+                m_MusicSource.loop = true;
+                m_MusicSource.spatialBlend = 0f;
+                m_MusicSource.Play();
+            }
+        }
+
+        void CachePushableCrates()
+        {
+            m_Crates.Clear();
+            Rigidbody2D[] bodies = FindObjectsByType<Rigidbody2D>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            foreach (Rigidbody2D body in bodies)
+            {
+                if (body == null || body.bodyType != RigidbodyType2D.Dynamic) continue;
+                if (body.name.IndexOf("Crate", StringComparison.OrdinalIgnoreCase) < 0) continue;
+
+                m_Crates.Add(new CrateState
+                {
+                    Body = body,
+                    DefaultConstraints = body.constraints & ~RigidbodyConstraints2D.FreezePositionX
+                });
+            }
+        }
+
+        void UpdateCratePushAccess(BuildingBlocksCharacter activeCharacter)
+        {
+            bool canPush = activeCharacter != null &&
+                           string.Equals(activeCharacter.name, cratePusherName, StringComparison.OrdinalIgnoreCase);
+
+            for (int i = 0; i < m_Crates.Count; i++)
+            {
+                CrateState state = m_Crates[i];
+                if (state.Body == null) continue;
+
+                if (canPush)
+                {
+                    state.Body.constraints = state.DefaultConstraints;
+                }
+                else
+                {
+                    Vector2 v = state.Body.linearVelocity;
+                    if (!Mathf.Approximately(v.x, 0f))
+                    {
+                        state.Body.linearVelocity = new Vector2(0f, v.y);
+                    }
+                    state.Body.constraints = state.DefaultConstraints | RigidbodyConstraints2D.FreezePositionX;
+                }
+            }
         }
 
         void UpdateButtonLabel()

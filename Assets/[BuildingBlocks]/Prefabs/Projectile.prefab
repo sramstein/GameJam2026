@@ -292,12 +292,11 @@ MonoBehaviour:
   spriteRenderer: {fileID: 5965585433021201523}
   flickerLight: {fileID: 0}
   outputGroup: {fileID: 5059764253823724997, guid: 93ecc3ce3e633438296f94114b1bd2eb, type: 2}
-  bounceClips:
-  - {fileID: 8300000, guid: 6820e3b8c719f41b1a34eecc72291edb, type: 3}
+  bounceClips: []
   bounceVolume: 1
   minBounceSpeed: 1.5
   minBounceInterval: 0.06
-  countdownClip: {fileID: 8300000, guid: ba4dbb83cd47b4ff4ba7224f5d5ddedc, type: 3}
+  countdownClip: {fileID: 0}
   countdownVolume: 1
   countdownLeadTime: 0
   flickerLeadTime: 1
@@ -305,6 +304,6 @@ MonoBehaviour:
   flickerStartRate: 4
   flickerEndRate: 14
   flickerLightBoost: 1.6
-  explodeClip: {fileID: 8300000, guid: e55f9b9baefe84c4cabd0b33488adf26, type: 3}
+  explodeClip: {fileID: 0}
   explodeVolume: 1
   pitchVariation: 0.08

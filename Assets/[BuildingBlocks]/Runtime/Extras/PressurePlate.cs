@@ -19,13 +19,29 @@ namespace Blocks.Extras
         [SerializeField] Sprite raisedSprite;
         [SerializeField] Sprite pressedSprite;
 
+        [Header("Audio")]
+        [SerializeField] AudioClip activateClip;
+        [SerializeField, Range(0f, 1f)] float activateVolume = 0.8f;
+
         readonly HashSet<Collider2D> m_OverlappingColliders = new HashSet<Collider2D>();
         bool m_IsPressed;
+        AudioSource m_AudioSource;
 
         public bool IsPressed => m_IsPressed;
         public UnityEvent<bool> StateChanged => onStateChanged;
 
-        void Awake() => UpdateVisual();
+        void Awake()
+        {
+            if (activateClip == null) activateClip = Resources.Load<AudioClip>("Audio/Mechanism");
+            if (activateClip != null)
+            {
+                m_AudioSource = GetComponent<AudioSource>();
+                if (m_AudioSource == null) m_AudioSource = gameObject.AddComponent<AudioSource>();
+                m_AudioSource.playOnAwake = false;
+                m_AudioSource.spatialBlend = 0f;
+            }
+            UpdateVisual();
+        }
 
         void Start()
         {
@@ -88,6 +104,10 @@ namespace Blocks.Extras
 
             m_IsPressed = pressed;
             UpdateVisual();
+            if (pressed && m_AudioSource != null && activateClip != null)
+            {
+                m_AudioSource.PlayOneShot(activateClip, activateVolume);
+            }
             onStateChanged?.Invoke(m_IsPressed);
         }
 

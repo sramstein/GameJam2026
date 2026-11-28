@@ -21,6 +21,8 @@ namespace Game
 
         [SerializeField] string gameTitle = "Insert game name";
         [SerializeField] List<LevelEntry> levels = new();
+        [SerializeField] AudioClip menuMusicClip;
+        [SerializeField, Range(0f, 1f)] float musicVolume = 0.6f;
 
         UIDocument m_UIDocument;
 
@@ -28,6 +30,7 @@ namespace Game
         {
             Time.timeScale = 1f;
             m_UIDocument = GetComponent<UIDocument>();
+            SetupMusic();
         }
 
         void OnEnable()
@@ -104,6 +107,19 @@ namespace Game
 #else
             Application.Quit();
 #endif
+        }
+
+        void SetupMusic()
+        {
+            if (menuMusicClip == null) menuMusicClip = Resources.Load<AudioClip>("Audio/Music");
+            if (menuMusicClip == null) return;
+
+            AudioSource source = gameObject.AddComponent<AudioSource>();
+            source.clip = menuMusicClip;
+            source.volume = musicVolume;
+            source.loop = true;
+            source.spatialBlend = 0f;
+            source.Play();
         }
     }
 }

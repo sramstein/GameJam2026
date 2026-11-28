@@ -601,13 +601,13 @@ MonoBehaviour:
   shockwaveVfxPrefab: {fileID: 5791971593913371469, guid: cfa0076f4fce1440494e1370f60978a1, type: 3}
   shockwaveHitVfxPrefab: {fileID: 8375595911751821545, guid: 03fda2a232aca43e79e86d63832f9856, type: 3}
   audioSource: {fileID: 8747675991440856475}
-  strikeClip: {fileID: 8300000, guid: 5c55d341e1c5a47bd9d847aeaab8f5d3, type: 3}
+  strikeClip: {fileID: 0}
   strikeVolume: 1
-  chargedStrikeClip: {fileID: 8300000, guid: 879a31b2c713544fa9d555715289ac7a, type: 3}
+  chargedStrikeClip: {fileID: 0}
   chargedStrikeVolume: 1.5
-  shockwaveClip: {fileID: 8300000, guid: 185c3c96954f245aba5f816bbefc7aa5, type: 3}
+  shockwaveClip: {fileID: 0}
   shockwaveVolume: 1
-  chargeLoopClip: {fileID: 8300000, guid: ff443b40e3dfd4e06b2579bc06603e5f, type: 3}
+  chargeLoopClip: {fileID: 0}
   chargeLoop:
     volume: 1
     volumeAtStart: 1
@@ -645,17 +645,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Blocks.Runtime::Blocks.GameFeel.HitFeedback
   audioSource: {fileID: 8747675991440856475}
-  hitClips:
-  - {fileID: 8300000, guid: 17a12a595dbb743a6b435997934e5474, type: 3}
-  - {fileID: 8300000, guid: 57a7378c66f20482693ff67530a883f6, type: 3}
-  - {fileID: 8300000, guid: 108242b5d4a9142d1899c1f28b34dbe5, type: 3}
-  - {fileID: 8300000, guid: 2c74e03f9565d4604976ea0272c8b58f, type: 3}
+  hitClips: []
   hitVolume: 1
   eliminationClips:
-  - {fileID: 8300000, guid: 17a12a595dbb743a6b435997934e5474, type: 3}
-  - {fileID: 8300000, guid: 57a7378c66f20482693ff67530a883f6, type: 3}
-  - {fileID: 8300000, guid: 108242b5d4a9142d1899c1f28b34dbe5, type: 3}
-  - {fileID: 8300000, guid: 2c74e03f9565d4604976ea0272c8b58f, type: 3}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
   eliminationVolume: 1
   pitchVariation: 0.08
 --- !u!1001 &3712033178411725016

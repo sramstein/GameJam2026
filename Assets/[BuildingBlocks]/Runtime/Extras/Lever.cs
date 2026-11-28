@@ -20,14 +20,27 @@ namespace Blocks.Extras
         [SerializeField] Sprite releasedSprite;
         [SerializeField] Sprite pulledSprite;
 
+        [Header("Audio")]
+        [SerializeField] AudioClip activateClip;
+        [SerializeField, Range(0f, 1f)] float activateVolume = 0.8f;
+
         readonly HashSet<Collider2D> m_InteractorsInRange = new HashSet<Collider2D>();
         bool m_IsActivated;
+        AudioSource m_AudioSource;
 
         public bool IsActivated => m_IsActivated;
         public UnityEvent<bool> StateChanged => onStateChanged;
 
         void Awake()
         {
+            if (activateClip == null) activateClip = Resources.Load<AudioClip>("Audio/Mechanism");
+            if (activateClip != null)
+            {
+                m_AudioSource = GetComponent<AudioSource>();
+                if (m_AudioSource == null) m_AudioSource = gameObject.AddComponent<AudioSource>();
+                m_AudioSource.playOnAwake = false;
+                m_AudioSource.spatialBlend = 0f;
+            }
             m_IsActivated = startsActivated;
             UpdateVisual();
         }
@@ -71,6 +84,10 @@ namespace Blocks.Extras
 
             m_IsActivated = !m_IsActivated;
             UpdateVisual();
+            if (m_AudioSource != null && activateClip != null)
+            {
+                m_AudioSource.PlayOneShot(activateClip, activateVolume);
+            }
             onStateChanged?.Invoke(m_IsActivated);
             return true;
         }

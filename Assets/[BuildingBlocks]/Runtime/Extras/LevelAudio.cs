@@ -73,6 +73,9 @@ namespace Blocks.Extras
 
         void Awake()
         {
+            if (levelMusic == null) levelMusic = Resources.Load<AudioClip>("Audio/Music");
+            if (eliminationCue == null) eliminationCue = Resources.Load<AudioClip>("Audio/Death");
+
             m_MusicSource = CreateSource("Music A", musicGroup, true);
             m_FadingSource = CreateSource("Music B", musicGroup, true);
             m_AmbienceSource = CreateSource("Ambience", ambienceGroup, true);

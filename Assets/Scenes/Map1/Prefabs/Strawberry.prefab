@@ -194,18 +194,18 @@ MonoBehaviour:
   projectileLifetime: 0.79
   poolSize: 8
   audioSource: {fileID: 1690642790965464413}
-  chargeLoopClip: {fileID: 8300000, guid: ff443b40e3dfd4e06b2579bc06603e5f, type: 3}
+  chargeLoopClip: {fileID: 0}
   chargeLoop:
     volume: 1
     volumeAtStart: 0.4
     fadeInTime: 0.35
     fadeOutTime: 0.1
     pitchAtFullCharge: 1.4
-  meleeReleaseClip: {fileID: 8300000, guid: 25b90b2dc2bf94176b312645b5d542a3, type: 3}
+  meleeReleaseClip: {fileID: 0}
   meleeReleaseVolume: 0.7
-  projectileReleaseClip: {fileID: 8300000, guid: a0ce4d4fa61ab4bf7878f01bf66df613, type: 3}
+  projectileReleaseClip: {fileID: 0}
   projectileReleaseVolume: 0.7
-  projectileHitClip: {fileID: 8300000, guid: 4d3ff68203c4a441aa8c64e3d115262d, type: 3}
+  projectileHitClip: {fileID: 0}
   projectileHitVolume: 0.7
   pitchVariation: 0.08
 --- !u!82 &1690642790965464413
@@ -366,16 +366,12 @@ MonoBehaviour:
   runDustVfxPrefab: {fileID: 4966737297164599351, guid: 3dcf6d9d9f01e4dca81bbefe5438b7fc, type: 3}
   runDustInterval: 0.25
   audioSource: {fileID: 1690642790965464413}
-  footstepClips:
-  - {fileID: 8300000, guid: d1f49ec85645b4962b86cb94735c1f87, type: 3}
-  - {fileID: 8300000, guid: 907f4ab2634e848238f3a661b345cb0d, type: 3}
-  - {fileID: 8300000, guid: 8e80ccea3b1d643e2834f689756208d1, type: 3}
-  - {fileID: 8300000, guid: 35e8c845f562541b9bc726d2a1f722f2, type: 3}
+  footstepClips: []
   footstepStride: 1.75
   footstepVolume: 1
-  jumpClip: {fileID: 8300000, guid: 4f97c4a071113471580ead42599419c1, type: 3}
+  jumpClip: {fileID: 0}
   jumpVolume: 1
-  landClip: {fileID: 8300000, guid: 21e1cc6dfaf884659832afc978d08640, type: 3}
+  landClip: {fileID: 0}
   landVolume: 1
   pitchVariation: 0.08
 --- !u!1 &337769708539818052

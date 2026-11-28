@@ -377,9 +377,9 @@ MonoBehaviour:
   hitStunTime: 0.2
   hitVfxPrefab: {fileID: 8375595911751821545, guid: 03fda2a232aca43e79e86d63832f9856, type: 3}
   audioSource: {fileID: 7228192414666918238}
-  growlClip: {fileID: 8300000, guid: d17f065f0867246a284801d47ba0b974, type: 3}
+  growlClip: {fileID: 0}
   growlVolume: 1
-  hitClip: {fileID: 8300000, guid: 25b90b2dc2bf94176b312645b5d542a3, type: 3}
+  hitClip: {fileID: 0}
   hitVolume: 1
   pitchVariation: 0.08
 --- !u!82 &7228192414666918238
@@ -492,12 +492,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Blocks.Runtime::Blocks.GameFeel.HitFeedback
   audioSource: {fileID: 7228192414666918238}
-  hitClips:
-  - {fileID: 8300000, guid: db9f28ae7854048a49d190901bdf8326, type: 3}
-  - {fileID: 8300000, guid: 9c4bc94bf21824d74b75d41b97126f79, type: 3}
+  hitClips: []
   hitVolume: 1
   eliminationClips:
-  - {fileID: 8300000, guid: db9f28ae7854048a49d190901bdf8326, type: 3}
-  - {fileID: 8300000, guid: 9c4bc94bf21824d74b75d41b97126f79, type: 3}
+  - {fileID: 0}
+  - {fileID: 0}
   eliminationVolume: 1
   pitchVariation: 0.08

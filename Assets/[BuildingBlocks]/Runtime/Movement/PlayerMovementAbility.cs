@@ -291,6 +291,21 @@ namespace Blocks.Movement
 
         void SetUpAudio()
         {
+            if (footstepClips == null || footstepClips.Length == 0)
+            {
+                AudioClip[] stepClips = Resources.LoadAll<AudioClip>("Audio/Steps");
+                if (stepClips != null && stepClips.Length > 0)
+                {
+                    footstepClips = stepClips;
+                }
+                else
+                {
+                    AudioClip defaultStep = Resources.Load<AudioClip>("Audio/Step");
+                    if (defaultStep != null) footstepClips = new[] { defaultStep };
+                }
+            }
+            if (jumpClip == null) jumpClip = Resources.Load<AudioClip>("Audio/Jump");
+
             AudioHelper.WarmUp(jumpClip);
             AudioHelper.WarmUp(landClip);
             AudioHelper.WarmUp(footstepClips);
