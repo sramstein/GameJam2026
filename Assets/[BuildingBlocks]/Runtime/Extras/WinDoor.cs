@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -46,6 +47,8 @@ namespace Blocks.Extras
         [SerializeField, Range(0f, 1f)] float victoryStingerVolume = 0.4f;
         [Tooltip("How long the player must stay out of the trigger before the fight music switches back.")]
         [SerializeField, Min(0f)] float musicRetreatDelay = 3f;
+
+        public event Action Opened;
 
         Animator m_Animator;
         bool m_HasOpenParameter;
@@ -174,6 +177,7 @@ namespace Blocks.Extras
             if (levelAudio != null) levelAudio.PlayStinger(victoryStinger, victoryStingerVolume);
 
             character.NotifyVictory();
+            Opened?.Invoke();
             if (victoryPauseDuration > 0f) m_VictoryPauseRoutine = StartCoroutine(VictoryPauseRoutine(character));
 
             UnsubscribeFromRequiredCharacters();

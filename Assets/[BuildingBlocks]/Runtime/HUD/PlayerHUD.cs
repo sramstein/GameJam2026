@@ -4,6 +4,7 @@ using Blocks.Character;
 using Blocks.GameFeel;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -195,6 +196,15 @@ namespace Blocks.HUD
             OnPauseChanged?.Invoke(isPaused);
         }
 
+        public void ReturnToMainMenu()
+        {
+            SetPaused(false);
+            if (Application.CanStreamedLevelBeLoaded("MainMenu"))
+            {
+                SceneManager.LoadScene("MainMenu");
+            }
+        }
+
         /// <summary>Closes the game. Wired to the menu's Quit button.</summary>
         public void Quit()
         {
@@ -225,6 +235,7 @@ namespace Blocks.HUD
                 m_Menu.Build(BuildMenuSections());
                 m_Menu.Bind();
                 m_Menu.ResumeRequested += HandleResumeRequested;
+                m_Menu.MainMenuRequested += ReturnToMainMenu;
                 m_Menu.QuitRequested += Quit;
                 m_Menu.SetOpacity(m_MenuOpacity);
             }

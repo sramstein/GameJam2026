@@ -1,0 +1,183 @@
+.main-menu {
+    background-color: rgb(183, 232, 249);
+}
+
+.main-menu__sky-backdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url("../Art/Map1/OutdoorBackground.png");
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.main-menu__ground {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 92px;
+    flex-direction: column;
+}
+
+.main-menu__ground-grass {
+    height: 22px;
+    background-color: rgb(130, 196, 23);
+    border-top-width: 5px;
+    border-top-color: rgb(166, 236, 43);
+    border-bottom-width: 5px;
+    border-bottom-color: rgb(99, 163, 12);
+}
+
+.main-menu__ground-dirt {
+    flex-grow: 1;
+    background-color: rgb(184, 124, 74);
+    border-top-width: 4px;
+    border-top-color: rgb(156, 102, 56);
+}
+
+.main-menu__decor-row {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 92px;
+    height: 84px;
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: flex-end;
+}
+
+.main-menu__decor {
+    width: 78px;
+    height: 78px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.main-menu__decor--fence {
+    background-image: url("../Art/Map1/Decor/fence.png");
+}
+
+.main-menu__decor--bush {
+    background-image: url("../Art/Map1/Decor/bush.png");
+}
+
+.main-menu__decor--mushroom {
+    background-image: url("../Art/Map1/Decor/mushroomRed.png");
+}
+
+.main-menu__decor--rock {
+    background-image: url("../Art/Map1/Decor/rock.png");
+}
+
+.main-menu__decor--plant {
+    background-image: url("../Art/Map1/Decor/plant.png");
+}
+
+.main-menu__card {
+    min-width: 540px;
+    max-width: 700px;
+    max-height: 84%;
+    background-color: rgb(253, 246, 227);
+    border-color: rgb(158, 115, 70);
+    border-width: 5px;
+    border-radius: 22px;
+    padding: 28px 36px;
+}
+
+.main-menu__header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+}
+
+.main-menu__badge {
+    width: 46px;
+    height: 46px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.main-menu__badge--watermelon {
+    background-image: url("../[BuildingBlocks]/Art/Characters/Watermelon/cute_watermelon_still.png");
+    margin-right: 14px;
+}
+
+.main-menu__badge--strawberry {
+    background-image: url("../[BuildingBlocks]/Art/Characters/Strawberry/cute_strawberry_still.png");
+    margin-left: 14px;
+}
+
+.main-menu__title {
+    font-size: 32px;
+    -unity-font-style: bold;
+    letter-spacing: 2px;
+    color: rgb(64, 45, 31);
+    -unity-text-align: middle-center;
+}
+
+.main-menu__subtitle {
+    color: rgb(88, 146, 20);
+    -unity-font-style: bold;
+    margin-bottom: 14px;
+}
+
+.main-menu__levels {
+    width: 100%;
+    max-height: 400px;
+    margin-bottom: 18px;
+}
+
+.main-menu__level-button {
+    width: 100%;
+    height: 38px;
+    margin-bottom: 8px;
+    border-radius: 14px;
+    border-width: 3px;
+    color: rgb(255, 255, 255);
+    background-color: rgb(120, 191, 23);
+    border-color: rgb(74, 132, 16);
+    font-size: 15px;
+}
+
+.main-menu__level-button:hover:enabled,
+.main-menu__level-button:focus:enabled {
+    background-color: rgb(146, 217, 38);
+    border-color: rgb(90, 155, 22);
+    color: rgb(255, 255, 255);
+}
+
+.main-menu__level-button:active:enabled {
+    background-color: rgb(92, 154, 18);
+    border-color: rgb(62, 114, 12);
+    color: rgb(255, 255, 255);
+}
+
+.main-menu__level-button:disabled {
+    background-color: rgba(148, 169, 173, 0.28);
+    border-color: rgb(148, 169, 173);
+    color: rgb(105, 120, 124);
+}
+
+.main-menu__quit {
+    margin-top: 4px;
+    height: 44px;
+    border-radius: 16px;
+    border-width: 3px;
+    background-color: rgb(228, 76, 68);
+    border-color: rgb(164, 42, 38);
+    color: rgb(255, 255, 255);
+}
+
+.main-menu__quit:hover:enabled,
+.main-menu__quit:focus:enabled {
+    background-color: rgb(245, 96, 86);
+    border-color: rgb(184, 52, 46);
+    color: rgb(255, 255, 255);
+}
+
+.main-menu__quit:active:enabled {
+    background-color: rgb(192, 56, 50);
+    border-color: rgb(142, 34, 30);
+    color: rgb(255, 255, 255);
+}

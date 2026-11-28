@@ -9,6 +9,7 @@
             <ui:VisualElement name="pause-menu-columns" picking-mode="Ignore" class="pause-menu__columns"/>
             <ui:VisualElement name="pause-menu-buttons" class="blocks-container--horizontal pause-menu__buttons">
                 <ui:Button name="resume-button" text="RESUME" class="blocks-button blocks-element--space-right"/>
+                <ui:Button name="main-menu-button" text="MAIN MENU" class="blocks-button blocks-element--space-right"/>
                 <ui:Button name="quit-button" text="QUIT" class="blocks-button"/>
             </ui:VisualElement>
         </ui:VisualElement>

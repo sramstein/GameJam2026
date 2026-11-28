@@ -7,7 +7,9 @@ using Blocks.GameFeel;
 using Blocks.HUD;
 using Blocks.Movement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 
 namespace Game
@@ -23,29 +25,47 @@ namespace Game
         [SerializeField] Key switchKey = Key.Tab;
         [SerializeField] float secondCharacterJumpMultiplier = 2f;
         [SerializeField] float restartDelayOnDeath = 3f;
+        [SerializeField] float menuReturnDelayOnWin = 1.5f;
 
-        int m_CurrentIndex;
+        int m_CurrentIndex = -1;
         bool m_IsRestarting;
+        bool m_HasCompletedLevel;
         Sprite[] m_Avatars;
+        WinDoor m_WinDoor;
 
         void Awake()
         {
-            if (characters == null) return;
+            ResolveCharacters();
+            if (characters == null || characters.Count == 0) return;
 
             m_Avatars = new Sprite[characters.Count];
             for (int i = 0; i < characters.Count; i++)
             {
-                if (characters[i] == null) continue;
-                SpriteRenderer sr = characters[i].GetComponentInChildren<SpriteRenderer>(true);
+                BuildingBlocksCharacter c = characters[i];
+                if (c == null) continue;
+
+                SpriteRenderer sr = c.GetComponentInChildren<SpriteRenderer>(true);
                 if (sr != null) m_Avatars[i] = sr.sprite;
+
+                bool isStandable = standableCharacters != null && standableCharacters.Count > 0
+                    ? standableCharacters.Contains(c)
+                    : i == 0;
+                ConfigureAsNonCombatPlatformer(c, isStandable);
             }
         }
 
         void Start()
         {
+            EnsureEventSystem();
             if (playerHud == null) playerHud = FindAnyObjectByType<PlayerHUD>();
+            if (playerHud == null)
+            {
+                PlayerHUD hudPrefab = Resources.Load<PlayerHUD>("PlayerHUD");
+                if (hudPrefab != null) playerHud = Instantiate(hudPrefab);
+            }
             if (cameraFeedback == null) cameraFeedback = FindAnyObjectByType<CameraFeedback>();
             if (levelAudio == null) levelAudio = FindAnyObjectByType<LevelAudio>();
+            SetupWinDoor();
 
             if (characters == null || characters.Count == 0) return;
 
@@ -60,10 +80,6 @@ namespace Game
                 if (c == null) continue;
 
                 if (!c.gameObject.activeSelf) c.gameObject.SetActive(true);
-                bool isStandable = standableCharacters != null && standableCharacters.Count > 0
-                    ? standableCharacters.Contains(c)
-                    : i == 0;
-                ConfigureAsNonCombatPlatformer(c, isStandable);
 
                 if (i == 1 && baseJumpHeight > 0f && secondCharacterJumpMultiplier > 0f)
                 {
@@ -96,7 +112,7 @@ namespace Game
 
         void Update()
         {
-            if (m_IsRestarting) return;
+            if (m_IsRestarting || m_HasCompletedLevel || m_CurrentIndex < 0) return;
 
             if (switchKey != Key.None && Keyboard.current != null && Keyboard.current[switchKey].wasPressedThisFrame)
             {
@@ -118,12 +134,18 @@ namespace Game
             {
                 playerHud.SwitchCharacterRequested -= SwitchToNext;
             }
+
+            if (m_WinDoor != null)
+            {
+                m_WinDoor.Opened -= HandleWinDoorOpened;
+            }
         }
 
         public void SwitchToNext()
         {
-            if (m_IsRestarting) return;
+            if (m_IsRestarting || m_HasCompletedLevel) return;
             if (characters == null || characters.Count < 2) return;
+            if (m_CurrentIndex < 0 || m_CurrentIndex >= characters.Count) return;
             if (playerHud != null && playerHud.IsPaused) return;
 
             BuildingBlocksCharacter current = characters[m_CurrentIndex];
@@ -144,9 +166,38 @@ namespace Game
             ApplyActiveCharacter(next);
         }
 
+        void ResolveCharacters()
+        {
+            if (standableCharacters != null) standableCharacters.RemoveAll(s => s == null);
+
+            if (characters == null) characters = new List<BuildingBlocksCharacter>();
+            characters.RemoveAll(c => c == null);
+            if (characters.Count > 0) return;
+
+            BuildingBlocksCharacter[] found = FindObjectsByType<BuildingBlocksCharacter>(
+                FindObjectsInactive.Include,
+                FindObjectsSortMode.None);
+
+            BuildingBlocksCharacter watermelon = null;
+            BuildingBlocksCharacter strawberry = null;
+            var others = new List<BuildingBlocksCharacter>();
+
+            foreach (BuildingBlocksCharacter c in found)
+            {
+                if (c == null || !c.CompareTag("Player")) continue;
+                if (c.name == "Watermelon" && watermelon == null) watermelon = c;
+                else if (c.name == "Strawberry" && strawberry == null) strawberry = c;
+                else others.Add(c);
+            }
+
+            if (watermelon != null) characters.Add(watermelon);
+            if (strawberry != null) characters.Add(strawberry);
+            characters.AddRange(others);
+        }
+
         void HandleCharacterEliminated()
         {
-            if (m_IsRestarting) return;
+            if (m_IsRestarting || m_HasCompletedLevel) return;
             m_IsRestarting = true;
 
             if (characters != null)
@@ -158,6 +209,72 @@ namespace Game
             }
 
             StartCoroutine(RestartLevelRoutine());
+        }
+
+        void SetupWinDoor()
+        {
+            m_WinDoor = FindAnyObjectByType<WinDoor>();
+            if (m_WinDoor == null && TryGetDefaultWinDoorPosition(SceneManager.GetActiveScene().name, out Vector3 exitPos))
+            {
+                WinDoor prefab = Resources.Load<WinDoor>("WinDoor");
+                if (prefab != null)
+                {
+                    m_WinDoor = Instantiate(prefab, exitPos, Quaternion.identity);
+                }
+            }
+
+            if (m_WinDoor != null)
+            {
+                m_WinDoor.Opened += HandleWinDoorOpened;
+            }
+        }
+
+        void HandleWinDoorOpened()
+        {
+            if (m_IsRestarting || m_HasCompletedLevel) return;
+            m_HasCompletedLevel = true;
+
+            LevelProgress.CompleteScene(SceneManager.GetActiveScene().name);
+            StartCoroutine(CompleteLevelRoutine());
+        }
+
+        IEnumerator CompleteLevelRoutine()
+        {
+            if (menuReturnDelayOnWin > 0f)
+            {
+                yield return new WaitForSeconds(menuReturnDelayOnWin);
+            }
+
+            Time.timeScale = 1f;
+            HitStop.IsSuspended = false;
+            SceneManager.LoadScene("MainMenu");
+        }
+
+        static bool TryGetDefaultWinDoorPosition(string sceneName, out Vector3 position)
+        {
+            switch (sceneName)
+            {
+                case "Map1_Room01_PressurePlate":
+                case "Map1_Room06_Fan":
+                    position = new Vector3(29.7f, 2f, 0f);
+                    return true;
+                case "Map1_Room02_ElevatorCombo":
+                    position = new Vector3(29.7f, 8f, 0f);
+                    return true;
+                case "Map1_Room03_TimedPlatform":
+                    position = new Vector3(29.7f, 5f, 0f);
+                    return true;
+                case "Map1_Room04_Crate":
+                case "Map1_Room05_Lever":
+                    position = new Vector3(29.7f, 6f, 0f);
+                    return true;
+                case "Map1_Room07_Counterweight":
+                    position = new Vector3(29.7f, 9f, 0f);
+                    return true;
+                default:
+                    position = default;
+                    return false;
+            }
         }
 
         IEnumerator RestartLevelRoutine()
@@ -230,36 +347,14 @@ namespace Game
             CapsuleCollider2D capsule = c.GetComponent<CapsuleCollider2D>();
             if (capsule == null) return;
 
-            float width = Mathf.Max(0.2f, capsule.size.x * 0.85f);
-            float height = Mathf.Min(0.2f, capsule.size.y * 0.25f);
-            float topY = capsule.offset.y + capsule.size.y * 0.5f - 0.02f;
-
-            // The sample Watermelon's CapsuleCollider2D is a near-flat ground sensor. Its
-            // dimensions cannot locate a standable top, so use the visible fruit bounds instead.
-            if (capsule.size.y < 0.2f)
-            {
-                SpriteRenderer sprite = c.GetComponentInChildren<SpriteRenderer>(true);
-                if (sprite != null)
-                {
-                    Bounds bounds = sprite.bounds;
-                    Vector3 top = c.transform.InverseTransformPoint(
-                        new Vector3(bounds.center.x, bounds.max.y, bounds.center.z));
-                    Vector3 left = c.transform.InverseTransformPoint(
-                        new Vector3(bounds.min.x, bounds.max.y, bounds.center.z));
-                    Vector3 right = c.transform.InverseTransformPoint(
-                        new Vector3(bounds.max.x, bounds.max.y, bounds.center.z));
-
-                    width = Mathf.Max(0.2f, Mathf.Abs(right.x - left.x) * 0.85f);
-                    height = 0.2f;
-                    topY = top.y - 0.02f;
-                }
-            }
-
             var platform = new GameObject("HeadPlatform");
             platform.layer = c.gameObject.layer;
             platform.transform.SetParent(c.transform, false);
 
             var box = platform.AddComponent<BoxCollider2D>();
+            float width = Mathf.Max(0.2f, capsule.size.x);
+            float height = Mathf.Min(0.2f, capsule.size.y * 0.25f);
+            float topY = capsule.offset.y + capsule.size.y * 0.5f + 0.01f;
             box.size = new Vector2(width, height);
             box.offset = new Vector2(capsule.offset.x, topY - height * 0.5f);
         }
@@ -291,6 +386,20 @@ namespace Game
             }
 
             playerHud.SetSwitchButtonLabel($"Changer -> {characters[nextIndex].name}");
+        }
+
+        static void EnsureEventSystem()
+        {
+            if (FindAnyObjectByType<EventSystem>() != null) return;
+
+            GameObject prefab = Resources.Load<GameObject>("EventSystem");
+            if (prefab != null)
+            {
+                Instantiate(prefab);
+                return;
+            }
+
+            new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
         }
 
         int FindFirstValidIndex()

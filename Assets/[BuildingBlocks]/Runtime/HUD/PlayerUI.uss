@@ -319,7 +319,7 @@
 
 .pause-menu__card {
     min-width: 560px;
-    max-width: 720px;
+    max-width: 820px;
 }
 
 .pause-menu__columns {

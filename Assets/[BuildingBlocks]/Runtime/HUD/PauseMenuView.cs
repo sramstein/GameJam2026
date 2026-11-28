@@ -16,6 +16,7 @@ namespace Blocks.HUD
         const string k_RootName = "pause-menu";
         const string k_ColumnsName = "pause-menu-columns";
         const string k_ResumeName = "resume-button";
+        const string k_MainMenuName = "main-menu-button";
         const string k_QuitName = "quit-button";
 
         const string k_SectionClass = "pause-menu__section";
@@ -32,12 +33,15 @@ namespace Blocks.HUD
         readonly VisualElement m_Root;
         readonly VisualElement m_Columns;
         readonly Button m_Resume;
+        readonly Button m_MainMenu;
         readonly Button m_Quit;
 
         bool m_Bound;
 
         /// <summary>Raised when Resume is pressed.</summary>
         public event Action ResumeRequested;
+
+        public event Action MainMenuRequested;
 
         /// <summary>Raised when Quit is pressed.</summary>
         public event Action QuitRequested;
@@ -52,6 +56,7 @@ namespace Blocks.HUD
 
             m_Columns = m_Root.Q<VisualElement>(k_ColumnsName);
             m_Resume = m_Root.Q<Button>(k_ResumeName);
+            m_MainMenu = m_Root.Q<Button>(k_MainMenuName);
             m_Quit = m_Root.Q<Button>(k_QuitName);
         }
 
@@ -76,6 +81,7 @@ namespace Blocks.HUD
             m_Bound = true;
 
             if (m_Resume != null) m_Resume.clicked += HandleResumeClicked;
+            if (m_MainMenu != null) m_MainMenu.clicked += HandleMainMenuClicked;
             if (m_Quit != null) m_Quit.clicked += HandleQuitClicked;
         }
 
@@ -85,6 +91,7 @@ namespace Blocks.HUD
             m_Bound = false;
 
             if (m_Resume != null) m_Resume.clicked -= HandleResumeClicked;
+            if (m_MainMenu != null) m_MainMenu.clicked -= HandleMainMenuClicked;
             if (m_Quit != null) m_Quit.clicked -= HandleQuitClicked;
         }
 
@@ -170,6 +177,8 @@ namespace Blocks.HUD
         }
 
         void HandleResumeClicked() => ResumeRequested?.Invoke();
+
+        void HandleMainMenuClicked() => MainMenuRequested?.Invoke();
 
         void HandleQuitClicked() => QuitRequested?.Invoke();
     }

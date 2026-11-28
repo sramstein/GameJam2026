@@ -1,0 +1,28 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="MainMenu.uss"/>
+    <ui:VisualElement class="blocks-overlay main-menu">
+        <ui:VisualElement class="main-menu__sky-backdrop"/>
+        <ui:VisualElement class="main-menu__ground">
+            <ui:VisualElement class="main-menu__ground-grass"/>
+            <ui:VisualElement class="main-menu__ground-dirt"/>
+        </ui:VisualElement>
+        <ui:VisualElement class="main-menu__decor-row">
+            <ui:VisualElement class="main-menu__decor main-menu__decor--fence"/>
+            <ui:VisualElement class="main-menu__decor main-menu__decor--bush"/>
+            <ui:VisualElement class="main-menu__decor main-menu__decor--mushroom"/>
+            <ui:VisualElement class="main-menu__decor main-menu__decor--rock"/>
+            <ui:VisualElement class="main-menu__decor main-menu__decor--plant"/>
+            <ui:VisualElement class="main-menu__decor main-menu__decor--bush"/>
+        </ui:VisualElement>
+        <ui:VisualElement class="blocks-modal main-menu__card">
+            <ui:VisualElement class="main-menu__header">
+                <ui:VisualElement class="main-menu__badge main-menu__badge--watermelon"/>
+                <ui:Label name="game-title" text="Insert game name" class="main-menu__title"/>
+                <ui:VisualElement class="main-menu__badge main-menu__badge--strawberry"/>
+            </ui:VisualElement>
+            <ui:Label text="Choisir un niveau" class="blocks-header blocks-header--sm main-menu__subtitle"/>
+            <ui:ScrollView name="level-list" class="main-menu__levels"/>
+            <ui:Button name="quit-button" text="QUITTER" class="blocks-button main-menu__quit"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

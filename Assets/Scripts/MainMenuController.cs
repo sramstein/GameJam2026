@@ -1,0 +1,98 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
+
+namespace Game
+{
+    [RequireComponent(typeof(UIDocument))]
+    public class MainMenuController : MonoBehaviour
+    {
+        [Serializable]
+        public class LevelEntry
+        {
+            public string displayName;
+            public string sceneName;
+        }
+
+        [SerializeField] string gameTitle = "Insert game name";
+        [SerializeField] List<LevelEntry> levels = new();
+
+        UIDocument m_UIDocument;
+
+        void Awake()
+        {
+            Time.timeScale = 1f;
+            m_UIDocument = GetComponent<UIDocument>();
+        }
+
+        void OnEnable()
+        {
+            BuildMenu();
+        }
+
+        void BuildMenu()
+        {
+            if (m_UIDocument == null) return;
+            VisualElement root = m_UIDocument.rootVisualElement;
+            if (root == null) return;
+
+            Label titleLabel = root.Q<Label>("game-title");
+            if (titleLabel != null && !string.IsNullOrEmpty(gameTitle))
+            {
+                titleLabel.text = gameTitle;
+            }
+
+            ScrollView levelList = root.Q<ScrollView>("level-list");
+            if (levelList != null)
+            {
+                levelList.Clear();
+                foreach (LevelEntry entry in levels)
+                {
+                    if (entry == null || string.IsNullOrWhiteSpace(entry.sceneName)) continue;
+
+                    string targetScene = entry.sceneName;
+                    bool unlocked = LevelProgress.IsSceneUnlocked(targetScene);
+                    string label = string.IsNullOrWhiteSpace(entry.displayName) ? targetScene : entry.displayName;
+                    if (!unlocked) label += "  (Verrouille)";
+
+                    var btn = new Button(() => LoadLevel(targetScene))
+                    {
+                        text = label
+                    };
+                    btn.SetEnabled(unlocked);
+                    btn.AddToClassList("blocks-button");
+                    btn.AddToClassList("blocks-button--sm");
+                    btn.AddToClassList("main-menu__level-button");
+                    levelList.Add(btn);
+                }
+            }
+
+            Button quitButton = root.Q<Button>("quit-button");
+            if (quitButton != null)
+            {
+                quitButton.clicked -= QuitGame;
+                quitButton.clicked += QuitGame;
+            }
+        }
+
+        void LoadLevel(string sceneName)
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(sceneName);
+        }
+
+        void QuitGame()
+        {
+#if UNITY_EDITOR
+            EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+    }
+}
