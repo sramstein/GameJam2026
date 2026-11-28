@@ -201,6 +201,14 @@ namespace Blocks.Character
             bool wasTouching = IsTouchingCeiling;
             IsTouchingCeiling = HasContactWithNormal(Vector2.down, groundDotThreshold);
 
+            // Character movement is applied from this module rather than left to Rigidbody2D
+            // collision response. Keep upward abilities and wind from re-applying velocity into
+            // a ceiling on every frame of sustained contact.
+            if (IsTouchingCeiling && m_VerticalVelocity > 0f)
+            {
+                m_VerticalVelocity = 0f;
+            }
+
             if (!wasTouching && IsTouchingCeiling)
             {
                 m_CeilingHit();

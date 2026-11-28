@@ -25,6 +25,8 @@ namespace Blocks.Extras
             BuildingBlocksCharacter character = body.GetComponent<BuildingBlocksCharacter>();
             if (character != null)
             {
+                if (windForce.y > 0f && character.IsTouchingCeiling) return;
+
                 character.SetVerticalVelocity(
                     character.VerticalVelocity + windForce.y / body.mass * Time.fixedDeltaTime);
                 return;
