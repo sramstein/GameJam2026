@@ -20,6 +20,14 @@ namespace Blocks.HUD
                  "Move is clearer as 'WASD, Arrow Keys' than as eight separate keys.")]
         [SerializeField] string customKeys;
 
+        public ControlRow() { }
+
+        public ControlRow(string label, string customKeys)
+        {
+            this.label = label;
+            this.customKeys = customKeys;
+        }
+
         public string Label => label;
         public InputActionReference Action => action;
         public string CustomKeys => customKeys;
@@ -34,6 +42,14 @@ namespace Blocks.HUD
     {
         [SerializeField] string title;
         [SerializeField] ControlRow[] rows;
+
+        public ControlSection() { }
+
+        public ControlSection(string title, ControlRow[] rows)
+        {
+            this.title = title;
+            this.rows = rows;
+        }
 
         public string Title => title;
         public ControlRow[] Rows => rows;

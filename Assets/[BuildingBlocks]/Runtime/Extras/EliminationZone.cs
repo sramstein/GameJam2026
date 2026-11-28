@@ -14,7 +14,15 @@ namespace Blocks.Extras
         void OnTriggerEnter2D(Collider2D other)
         {
             BuildingBlocksCharacter character = other.GetComponentInParent<BuildingBlocksCharacter>();
-            if (character == null || !character.IsDamageable) return;
+            if (character == null || character.IsEliminated) return;
+
+            if (character.IgnoreCombatDamage)
+            {
+                character.ForceEliminate();
+                return;
+            }
+
+            if (!character.IsDamageable) return;
 
             // Full damage: dealing MaxHealth is clamped by the stat, so the actor is always fully depleted.
             Vector2 hitPoint = other.ClosestPoint(transform.position);
