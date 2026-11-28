@@ -9,6 +9,7 @@ namespace Blocks.Extras
         [SerializeField] SpriteRenderer doorSprite;
         [SerializeField] Sprite closedSprite;
         [SerializeField] Sprite openSprite;
+        [SerializeField] bool requiresKey = true;
 
         bool m_HasKey;
         bool m_WantsOpen = true;
@@ -17,6 +18,7 @@ namespace Blocks.Extras
         {
             if (doorCollider == null) doorCollider = GetComponent<BoxCollider2D>();
             if (doorSprite == null) doorSprite = GetComponent<SpriteRenderer>();
+            m_HasKey = !requiresKey;
             Refresh();
         }
 

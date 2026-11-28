@@ -1,0 +1,10 @@
+Map1 art credits
+
+Terrain/ (grass and dirt tiles), Decor/ (bush, plant, mushrooms, rock, fence),
+BoilingWater.png, the doors used in ExitWatermelon.png / ExitCherry.png,
+and the hills and clouds in OutdoorBackground.png
+  "Platformer Art Deluxe" by Kenney (www.kenney.nl) - CC0
+  https://kenney.nl/assets/platformer-art-deluxe
+
+Fruit signs on the exits, AirCurrent.png, ComboHint.png
+  Made for this project.
