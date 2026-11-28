@@ -29,6 +29,8 @@ namespace Blocks.HUD
         const string k_RespawnCountdownName = "respawn-countdown";
         const string k_PauseHintKeyName = "pause-hint-key";
         const string k_AttackSlotsName = "attack-slots";
+        const string k_SwitchButtonName = "switch-player-button";
+        const string k_AvatarImageName = "avatar-image";
 
         [Header("References")]
         [SerializeField] BuildingBlocksCharacter character;
@@ -55,10 +57,17 @@ namespace Blocks.HUD
         AttackSlotsView m_AttackSlots;
         VisualElement m_RespawnOverlay;
         Label m_RespawnCountdown;
+        Button m_SwitchButton;
+        VisualElement m_AvatarImage;
         InputActionMap m_GameplayMap;
         PlayerAttackAbility m_Attack;
 
         bool m_IsPaused;
+        bool m_SwitchButtonBound;
+        string m_PendingSwitchLabel;
+        string m_SwitchShortcutLabel;
+        string m_SwitchShortcutKeys;
+        Sprite m_PendingAvatar;
         float m_HudOpacity = 1f;
         float m_MenuOpacity;
 
@@ -71,6 +80,8 @@ namespace Blocks.HUD
 
         /// <summary>Raised when pause is entered (true) or left (false). No subscriber in the sample.</summary>
         public event Action<bool> OnPauseChanged;
+
+        public event Action SwitchCharacterRequested;
 
         void Awake()
         {
@@ -114,6 +125,7 @@ namespace Blocks.HUD
             // calls ignore a second call, so this is safe either way.
             m_Stack?.Bind();
             if (m_Menu != null) m_Menu.Bind();
+            BindSwitchButton();
 
             if (character == null) return;
             character.OnRespawning += HandleRespawning;
@@ -139,6 +151,7 @@ namespace Blocks.HUD
             }
 
             m_Menu?.Unbind();
+            UnbindSwitchButton();
 
             if (character == null) return;
             character.OnRespawning -= HandleRespawning;
@@ -209,7 +222,7 @@ namespace Blocks.HUD
             m_Menu = new PauseMenuView(root);
             if (m_Menu.IsValid)
             {
-                m_Menu.Build(controlSections);
+                m_Menu.Build(BuildMenuSections());
                 m_Menu.Bind();
                 m_Menu.ResumeRequested += HandleResumeRequested;
                 m_Menu.QuitRequested += Quit;
@@ -226,6 +239,8 @@ namespace Blocks.HUD
             ApplyHudOpacity();
             FillPauseHint(root);
             BuildAttackSlots(root);
+            SetupSwitchButton(root);
+            SetupAvatar(root);
 
             m_RespawnOverlay = root.Q<VisualElement>(k_RespawnOverlayName);
             m_RespawnCountdown = root.Q<Label>(k_RespawnCountdownName);
@@ -233,16 +248,164 @@ namespace Blocks.HUD
 
             if (character == null) return;
 
+            BuildStatBars(root);
+        }
+
+        public void SetCharacter(BuildingBlocksCharacter newCharacter)
+        {
+            if (character == newCharacter) return;
+
+            if (character != null)
+            {
+                character.OnRespawning -= HandleRespawning;
+                character.OnRespawned -= HandleRespawned;
+            }
+            m_Stack?.Unbind();
+
+            character = newCharacter;
+            m_Attack = character != null ? character.GetComponentInChildren<PlayerAttackAbility>() : null;
+
+            if (character != null && isActiveAndEnabled)
+            {
+                character.OnRespawning += HandleRespawning;
+                character.OnRespawned += HandleRespawned;
+            }
+
+            HideRespawnOverlay();
+
+            VisualElement root = m_UIDocument != null ? m_UIDocument.rootVisualElement : null;
+            if (root == null) return;
+
+            BuildAttackSlots(root);
+            BuildStatBars(root);
+        }
+
+        public void SetSwitchButtonLabel(string label)
+        {
+            m_PendingSwitchLabel = label;
+            if (m_SwitchButton != null && !string.IsNullOrEmpty(label))
+            {
+                m_SwitchButton.text = label;
+            }
+        }
+
+        public void SetAvatar(Sprite sprite)
+        {
+            m_PendingAvatar = sprite;
+            if (m_AvatarImage != null)
+            {
+                m_AvatarImage.style.backgroundImage = sprite != null ? new StyleBackground(sprite) : StyleKeyword.None;
+            }
+        }
+
+        void SetupAvatar(VisualElement root)
+        {
+            m_AvatarImage = root.Q<VisualElement>(k_AvatarImageName);
+            if (m_AvatarImage == null) return;
+
+            if (m_PendingAvatar != null)
+            {
+                m_AvatarImage.style.backgroundImage = new StyleBackground(m_PendingAvatar);
+            }
+            else if (character != null)
+            {
+                SpriteRenderer sr = character.GetComponentInChildren<SpriteRenderer>(true);
+                if (sr != null && sr.sprite != null)
+                {
+                    m_AvatarImage.style.backgroundImage = new StyleBackground(sr.sprite);
+                }
+            }
+        }
+
+        public void SetSwitchShortcut(string label, string keys)
+        {
+            m_SwitchShortcutLabel = label;
+            m_SwitchShortcutKeys = keys;
+            if (m_Menu != null && m_Menu.IsValid)
+            {
+                m_Menu.Build(BuildMenuSections());
+            }
+        }
+
+        ControlSection[] BuildMenuSections()
+        {
+            var filtered = new System.Collections.Generic.List<ControlSection>();
+            if (controlSections != null)
+            {
+                foreach (ControlSection section in controlSections)
+                {
+                    if (section == null) continue;
+                    if (string.Equals(section.Title, "Attacks", StringComparison.OrdinalIgnoreCase)) continue;
+                    filtered.Add(section);
+                }
+            }
+
+            if (!string.IsNullOrEmpty(m_SwitchShortcutLabel) && !string.IsNullOrEmpty(m_SwitchShortcutKeys))
+            {
+                filtered.Add(new ControlSection("Player", new[]
+                {
+                    new ControlRow(m_SwitchShortcutLabel, m_SwitchShortcutKeys)
+                }));
+            }
+
+            return filtered.ToArray();
+        }
+
+        void BuildStatBars(VisualElement root)
+        {
             VisualElement container = root.Q<VisualElement>(k_StackName);
             if (container == null)
             {
-                Debug.LogWarning($"[PlayerHUD] '{k_StackName}' not found in UIDocument.", this);
+                m_Stack = null;
+                return;
+            }
+
+            if (character == null)
+            {
+                container.Clear();
+                m_Stack = null;
                 return;
             }
 
             m_Stack = new StatBarStack(character, container);
             m_Stack.Build();
             m_Stack.Bind();
+        }
+
+        void SetupSwitchButton(VisualElement root)
+        {
+            UnbindSwitchButton();
+            m_SwitchButton = root.Q<Button>(k_SwitchButtonName);
+            if (m_SwitchButton == null) return;
+
+            m_SwitchButton.focusable = false;
+
+            if (!string.IsNullOrEmpty(m_PendingSwitchLabel))
+            {
+                m_SwitchButton.text = m_PendingSwitchLabel;
+            }
+
+            BindSwitchButton();
+        }
+
+        void BindSwitchButton()
+        {
+            if (m_SwitchButtonBound || m_SwitchButton == null) return;
+            m_SwitchButton.clicked += HandleSwitchClicked;
+            m_SwitchButtonBound = true;
+        }
+
+        void UnbindSwitchButton()
+        {
+            if (!m_SwitchButtonBound || m_SwitchButton == null) return;
+            m_SwitchButton.clicked -= HandleSwitchClicked;
+            m_SwitchButtonBound = false;
+        }
+
+        void HandleSwitchClicked()
+        {
+            m_SwitchButton?.Blur();
+            SwitchCharacterRequested?.Invoke();
         }
 
         void UpdateHudFade(float step)

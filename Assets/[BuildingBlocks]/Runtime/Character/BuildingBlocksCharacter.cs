@@ -71,6 +71,7 @@ namespace Blocks.Character
         bool m_IsPaused;
         bool m_IsAttackLockHeld;
         float m_AttackLockLeft;
+        float m_DefaultMass = 1f;
 
         #endregion
 
@@ -131,6 +132,7 @@ namespace Blocks.Character
             m_RespawnModule.Initialize(transform);
 
             m_Rigidbody = GetComponent<Rigidbody2D>();
+            if (m_Rigidbody != null) m_DefaultMass = m_Rigidbody.mass;
             Collider2D ownedCollider = GetComponent<Collider2D>();
             m_MovementModule.Initialize(m_Rigidbody, ownedCollider, HandleLanded, HandleGroundedStateChanged, HandleCeilingHit);
 
@@ -299,6 +301,7 @@ namespace Blocks.Character
         {
             if (m_IsPaused) return;
             m_IsPaused = true;
+            if (m_Rigidbody != null) m_Rigidbody.mass = 1000f;
             ApplyAbilityInputState();
         }
 
@@ -306,6 +309,7 @@ namespace Blocks.Character
         {
             if (!m_IsPaused) return;
             m_IsPaused = false;
+            if (m_Rigidbody != null) m_Rigidbody.mass = m_DefaultMass;
             ApplyAbilityInputState();
         }
 
@@ -327,6 +331,7 @@ namespace Blocks.Character
 
         public bool IsDepleted => m_StatsModule.IsDepleted;
         public bool IsDamageable => !IsEliminated && !IsInvulnerable;
+        public bool IgnoreCombatDamage { get; set; }
         public bool IsInvulnerable => m_HitReactionModule.IsInvulnerable;
         public float HealthRatio => m_StatsModule.HealthRatio;
         public float CurrentHealth => m_StatsModule.CurrentHealth;
@@ -366,7 +371,7 @@ namespace Blocks.Character
 
         public void TakeDamage(DamageInfo damage)
         {
-            if (!IsDamageable) return;
+            if (IgnoreCombatDamage || !IsDamageable) return;
             if (damage.Amount <= 0f) return;
 
             Apply(StatType.Health, -damage.Amount);
@@ -435,6 +440,11 @@ namespace Blocks.Character
 
         /// <summary>True when this character comes back to life after being eliminated.</summary>
         public bool RespawnsAfterElimination => onEliminated == EliminationBehavior.Respawn;
+
+        public void ForceEliminate()
+        {
+            Eliminate();
+        }
 
         void Eliminate()
         {
@@ -580,7 +590,11 @@ namespace Blocks.Character
         /// False (the default) means this character is not a platform: another character landing on
         /// it is never grounded and gets shoved sideways off at <see cref="PushOffSpeed"/>, unharmed.
         /// </summary>
-        public bool CanBeStoodOn => canBeStoodOn;
+        public bool CanBeStoodOn
+        {
+            get => canBeStoodOn;
+            set => canBeStoodOn = value;
+        }
 
         /// <summary>Sideways speed that shoves a character off this one's head. See <see cref="CanBeStoodOn"/>.</summary>
         public float PushOffSpeed => pushOffSpeed;

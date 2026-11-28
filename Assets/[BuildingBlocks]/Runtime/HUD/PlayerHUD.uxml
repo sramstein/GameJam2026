@@ -10,15 +10,8 @@
                 <ui:VisualElement name="avatar-image" picking-mode="Ignore" class="avatar-image"/>
                 <ui:VisualElement name="avatar-ring" picking-mode="Ignore" class="avatar-ring"/>
             </ui:VisualElement>
-            <!-- Vitals above, attacks below, both taking their width from this column so they line up
-                 down the left edge next to the portrait. -->
-            <ui:VisualElement picking-mode="Ignore" class="player-hud-corner__column">
-                <ui:VisualElement name="stat-bar-stack" picking-mode="Ignore" class="stat-bar-stack stat-bar-stack--corner"/>
-                <!-- Filled in by AttackSlotsView from the player's attack ability, so the slots always
-                     match whatever the attacks are actually bound to. -->
-                <ui:VisualElement name="attack-slots" picking-mode="Ignore" class="attack-slots"/>
-            </ui:VisualElement>
         </ui:VisualElement>
+        <ui:Button name="switch-player-button" text="Changer de perso" class="blocks-button blocks-button--sm switch-player-button"/>
         <ui:VisualElement name="pause-hint" picking-mode="Ignore" class="pause-hint">
             <ui:Label name="pause-hint-key" text="ESC" picking-mode="Ignore" class="pause-hint__key"/>
             <ui:Label name="pause-hint-label" text="Pause" picking-mode="Ignore" class="blocks-label--dim pause-hint__label"/>
@@ -29,5 +22,5 @@
             <ui:Label name="respawn-countdown" text="3" picking-mode="Ignore" class="respawn-overlay__countdown"/>
         </ui:VisualElement>
     </ui:VisualElement>
-    <ui:Instance template="PauseMenu" name="pause-menu-host" class="pause-menu-host"/>
+    <ui:Instance template="PauseMenu" name="pause-menu-host" picking-mode="Ignore" class="pause-menu-host"/>
 </ui:UXML>

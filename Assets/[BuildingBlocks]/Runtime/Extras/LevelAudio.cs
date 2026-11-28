@@ -112,6 +112,25 @@ namespace Blocks.Extras
             StopRoutine(ref m_SuspendRoutine);
         }
 
+        public void SetPlayer(BuildingBlocksCharacter newPlayer)
+        {
+            if (player == newPlayer) return;
+
+            if (player != null)
+            {
+                player.OnEliminated -= HandlePlayerEliminated;
+                player.OnRespawned -= HandlePlayerRespawned;
+            }
+
+            player = newPlayer;
+
+            if (player != null && isActiveAndEnabled)
+            {
+                player.OnEliminated += HandlePlayerEliminated;
+                player.OnRespawned += HandlePlayerRespawned;
+            }
+        }
+
         /// <summary>
         /// Crossfades to <paramref name="clip"/>. Asking for the track that is already playing only
         /// retargets its volume, so a trigger the player walks in and out of won't restart it.

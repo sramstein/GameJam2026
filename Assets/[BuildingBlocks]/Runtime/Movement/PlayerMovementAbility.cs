@@ -89,6 +89,23 @@ namespace Blocks.Movement
         float m_DistanceSinceFootstep;
         AudioHelper m_Audio;
 
+        public float JumpHeight
+        {
+            get => jumpHeight;
+            set => jumpHeight = Mathf.Max(0f, value);
+        }
+
+        public void DisableStaminaCost()
+        {
+            sprintCostPerSecond = 0f;
+            jumpCost = 0f;
+        }
+
+        public void ResetHorizontalSpeed()
+        {
+            m_HorizontalSpeed = 0f;
+        }
+
         protected override void OnInitialize()
         {
             m_MoveHandle = BindInput(moveAction);
