@@ -23,7 +23,7 @@ namespace Game
         [SerializeField] CameraFeedback cameraFeedback;
         [SerializeField] LevelAudio levelAudio;
         [SerializeField] Key switchKey = Key.Tab;
-        [SerializeField] float secondCharacterJumpMultiplier = 2f;
+        [SerializeField] float secondCharacterJumpMultiplier = 1.35f;
         [SerializeField] float restartDelayOnDeath = 3f;
         [SerializeField] float menuReturnDelayOnWin = 1.5f;
 
@@ -31,7 +31,6 @@ namespace Game
         bool m_IsRestarting;
         bool m_HasCompletedLevel;
         Sprite[] m_Avatars;
-        WinDoor m_WinDoor;
 
         void Awake()
         {
@@ -65,7 +64,7 @@ namespace Game
             }
             if (cameraFeedback == null) cameraFeedback = FindAnyObjectByType<CameraFeedback>();
             if (levelAudio == null) levelAudio = FindAnyObjectByType<LevelAudio>();
-            SetupWinDoor();
+            FruitExit.AllReached += HandleExitsReached;
 
             if (characters == null || characters.Count == 0) return;
 
@@ -135,10 +134,7 @@ namespace Game
                 playerHud.SwitchCharacterRequested -= SwitchToNext;
             }
 
-            if (m_WinDoor != null)
-            {
-                m_WinDoor.Opened -= HandleWinDoorOpened;
-            }
+            FruitExit.AllReached -= HandleExitsReached;
         }
 
         public void SwitchToNext()
@@ -211,25 +207,7 @@ namespace Game
             StartCoroutine(RestartLevelRoutine());
         }
 
-        void SetupWinDoor()
-        {
-            m_WinDoor = FindAnyObjectByType<WinDoor>();
-            if (m_WinDoor == null && TryGetDefaultWinDoorPosition(SceneManager.GetActiveScene().name, out Vector3 exitPos))
-            {
-                WinDoor prefab = Resources.Load<WinDoor>("WinDoor");
-                if (prefab != null)
-                {
-                    m_WinDoor = Instantiate(prefab, exitPos, Quaternion.identity);
-                }
-            }
-
-            if (m_WinDoor != null)
-            {
-                m_WinDoor.Opened += HandleWinDoorOpened;
-            }
-        }
-
-        void HandleWinDoorOpened()
+        void HandleExitsReached()
         {
             if (m_IsRestarting || m_HasCompletedLevel) return;
             m_HasCompletedLevel = true;
@@ -248,33 +226,6 @@ namespace Game
             Time.timeScale = 1f;
             HitStop.IsSuspended = false;
             SceneManager.LoadScene("MainMenu");
-        }
-
-        static bool TryGetDefaultWinDoorPosition(string sceneName, out Vector3 position)
-        {
-            switch (sceneName)
-            {
-                case "Map1_Room01_PressurePlate":
-                case "Map1_Room06_Fan":
-                    position = new Vector3(29.7f, 2f, 0f);
-                    return true;
-                case "Map1_Room02_ElevatorCombo":
-                    position = new Vector3(29.7f, 8f, 0f);
-                    return true;
-                case "Map1_Room03_TimedPlatform":
-                    position = new Vector3(29.7f, 5f, 0f);
-                    return true;
-                case "Map1_Room04_Crate":
-                case "Map1_Room05_Lever":
-                    position = new Vector3(29.7f, 6f, 0f);
-                    return true;
-                case "Map1_Room07_Counterweight":
-                    position = new Vector3(29.7f, 9f, 0f);
-                    return true;
-                default:
-                    position = default;
-                    return false;
-            }
         }
 
         IEnumerator RestartLevelRoutine()

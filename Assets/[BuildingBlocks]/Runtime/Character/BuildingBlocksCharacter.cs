@@ -71,7 +71,6 @@ namespace Blocks.Character
         bool m_IsPaused;
         bool m_IsAttackLockHeld;
         float m_AttackLockLeft;
-        float m_DefaultMass = 1f;
 
         #endregion
 
@@ -132,7 +131,6 @@ namespace Blocks.Character
             m_RespawnModule.Initialize(transform);
 
             m_Rigidbody = GetComponent<Rigidbody2D>();
-            if (m_Rigidbody != null) m_DefaultMass = m_Rigidbody.mass;
             Collider2D ownedCollider = GetComponent<Collider2D>();
             m_MovementModule.Initialize(m_Rigidbody, ownedCollider, HandleLanded, HandleGroundedStateChanged, HandleCeilingHit);
 
@@ -301,7 +299,7 @@ namespace Blocks.Character
         {
             if (m_IsPaused) return;
             m_IsPaused = true;
-            if (m_Rigidbody != null) m_Rigidbody.mass = 1000f;
+            if (m_Rigidbody != null) m_Rigidbody.constraints |= RigidbodyConstraints2D.FreezePositionX;
             ApplyAbilityInputState();
         }
 
@@ -309,7 +307,7 @@ namespace Blocks.Character
         {
             if (!m_IsPaused) return;
             m_IsPaused = false;
-            if (m_Rigidbody != null) m_Rigidbody.mass = m_DefaultMass;
+            if (m_Rigidbody != null) m_Rigidbody.constraints &= ~RigidbodyConstraints2D.FreezePositionX;
             ApplyAbilityInputState();
         }
 

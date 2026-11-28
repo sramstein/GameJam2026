@@ -30,6 +30,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Map1/Map1_Room07_Counterweight.unity
     guid: ddb277550edad8e4b9056ae46286c584
   - enabled: 1
+    path: Assets/Scenes/Map1/Map1_Room08_GrandFinal.unity
+    guid: eb99cab8e51342b6983610b9b6dc3d6f
+  - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 9665f4a2241d943fab1f3ca7abc1504d
   - enabled: 1
