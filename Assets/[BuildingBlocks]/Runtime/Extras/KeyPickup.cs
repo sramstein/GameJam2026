@@ -9,6 +9,8 @@ namespace Blocks.Extras
         [SerializeField] UnityEvent onCollected = new UnityEvent();
         bool m_IsCollected;
 
+        public UnityEvent OnCollected => onCollected;
+
         void OnTriggerEnter2D(Collider2D other)
         {
             Rigidbody2D body = other.attachedRigidbody;

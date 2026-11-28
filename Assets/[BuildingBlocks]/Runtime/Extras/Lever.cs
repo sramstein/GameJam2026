@@ -24,6 +24,7 @@ namespace Blocks.Extras
         bool m_IsActivated;
 
         public bool IsActivated => m_IsActivated;
+        public UnityEvent<bool> StateChanged => onStateChanged;
 
         void Awake()
         {

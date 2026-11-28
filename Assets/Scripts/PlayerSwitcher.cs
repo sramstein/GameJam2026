@@ -230,14 +230,36 @@ namespace Game
             CapsuleCollider2D capsule = c.GetComponent<CapsuleCollider2D>();
             if (capsule == null) return;
 
+            float width = Mathf.Max(0.2f, capsule.size.x * 0.85f);
+            float height = Mathf.Min(0.2f, capsule.size.y * 0.25f);
+            float topY = capsule.offset.y + capsule.size.y * 0.5f - 0.02f;
+
+            // The sample Watermelon's CapsuleCollider2D is a near-flat ground sensor. Its
+            // dimensions cannot locate a standable top, so use the visible fruit bounds instead.
+            if (capsule.size.y < 0.2f)
+            {
+                SpriteRenderer sprite = c.GetComponentInChildren<SpriteRenderer>(true);
+                if (sprite != null)
+                {
+                    Bounds bounds = sprite.bounds;
+                    Vector3 top = c.transform.InverseTransformPoint(
+                        new Vector3(bounds.center.x, bounds.max.y, bounds.center.z));
+                    Vector3 left = c.transform.InverseTransformPoint(
+                        new Vector3(bounds.min.x, bounds.max.y, bounds.center.z));
+                    Vector3 right = c.transform.InverseTransformPoint(
+                        new Vector3(bounds.max.x, bounds.max.y, bounds.center.z));
+
+                    width = Mathf.Max(0.2f, Mathf.Abs(right.x - left.x) * 0.85f);
+                    height = 0.2f;
+                    topY = top.y - 0.02f;
+                }
+            }
+
             var platform = new GameObject("HeadPlatform");
             platform.layer = c.gameObject.layer;
             platform.transform.SetParent(c.transform, false);
 
             var box = platform.AddComponent<BoxCollider2D>();
-            float width = Mathf.Max(0.2f, capsule.size.x * 0.85f);
-            float height = Mathf.Min(0.2f, capsule.size.y * 0.25f);
-            float topY = capsule.offset.y + capsule.size.y * 0.5f - 0.02f;
             box.size = new Vector2(width, height);
             box.offset = new Vector2(capsule.offset.x, topY - height * 0.5f);
         }

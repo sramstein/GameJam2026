@@ -1,3 +1,4 @@
+using Blocks.Character;
 using UnityEngine;
 
 namespace Blocks.Extras
@@ -20,6 +21,14 @@ namespace Blocks.Extras
         {
             Rigidbody2D body = other.attachedRigidbody;
             if (body == null || body.mass > maximumMass) return;
+
+            BuildingBlocksCharacter character = body.GetComponent<BuildingBlocksCharacter>();
+            if (character != null)
+            {
+                character.SetVerticalVelocity(
+                    character.VerticalVelocity + windForce.y / body.mass * Time.fixedDeltaTime);
+                return;
+            }
 
             body.AddForce(windForce, ForceMode2D.Force);
         }

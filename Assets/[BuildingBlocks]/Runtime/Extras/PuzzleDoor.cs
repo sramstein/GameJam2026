@@ -29,7 +29,6 @@ namespace Blocks.Extras
         public void Unlock()
         {
             m_HasKey = true;
-            m_WantsOpen = true;
             Refresh();
         }
 

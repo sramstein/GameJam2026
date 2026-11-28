@@ -23,6 +23,7 @@ namespace Blocks.Extras
         bool m_IsPressed;
 
         public bool IsPressed => m_IsPressed;
+        public UnityEvent<bool> StateChanged => onStateChanged;
 
         void Awake() => UpdateVisual();
 
