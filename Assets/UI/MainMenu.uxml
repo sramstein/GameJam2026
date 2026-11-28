@@ -21,7 +21,7 @@
                 <ui:VisualElement class="main-menu__badge main-menu__badge--strawberry"/>
             </ui:VisualElement>
             <ui:Label text="Choisir un niveau" class="blocks-header blocks-header--sm main-menu__subtitle"/>
-            <ui:ScrollView name="level-list" class="main-menu__levels"/>
+            <ui:VisualElement name="level-list" class="main-menu__levels"/>
             <ui:Button name="quit-button" text="QUITTER" class="blocks-button main-menu__quit"/>
         </ui:VisualElement>
     </ui:VisualElement>

@@ -47,13 +47,24 @@ namespace Game
                 titleLabel.text = gameTitle;
             }
 
-            ScrollView levelList = root.Q<ScrollView>("level-list");
+            VisualElement levelList = root.Q<VisualElement>("level-list");
             if (levelList != null)
             {
                 levelList.Clear();
+                VisualElement currentRow = null;
+                int columnCount = 0;
+
                 foreach (LevelEntry entry in levels)
                 {
                     if (entry == null || string.IsNullOrWhiteSpace(entry.sceneName)) continue;
+
+                    if (currentRow == null || columnCount >= 2)
+                    {
+                        currentRow = new VisualElement();
+                        currentRow.AddToClassList("main-menu__level-row");
+                        levelList.Add(currentRow);
+                        columnCount = 0;
+                    }
 
                     string targetScene = entry.sceneName;
                     bool unlocked = LevelProgress.IsSceneUnlocked(targetScene);
@@ -66,9 +77,9 @@ namespace Game
                     };
                     btn.SetEnabled(unlocked);
                     btn.AddToClassList("blocks-button");
-                    btn.AddToClassList("blocks-button--sm");
                     btn.AddToClassList("main-menu__level-button");
-                    levelList.Add(btn);
+                    currentRow.Add(btn);
+                    columnCount++;
                 }
             }
 
