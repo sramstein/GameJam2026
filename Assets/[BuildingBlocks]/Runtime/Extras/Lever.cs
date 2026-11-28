@@ -1,0 +1,92 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Events;
+
+namespace Blocks.Extras
+{
+    [RequireComponent(typeof(BoxCollider2D))]
+    [DisallowMultipleComponent]
+    public sealed class Lever : MonoBehaviour
+    {
+        [Header("Interaction")]
+        [SerializeField, Min(0f)] float maximumMass = 1f;
+
+        [Header("State")]
+        [SerializeField] bool startsActivated;
+        [SerializeField] UnityEvent<bool> onStateChanged = new UnityEvent<bool>();
+
+        [Header("Visual")]
+        [SerializeField] SpriteRenderer leverSprite;
+        [SerializeField] Sprite releasedSprite;
+        [SerializeField] Sprite pulledSprite;
+
+        readonly HashSet<Collider2D> m_InteractorsInRange = new HashSet<Collider2D>();
+        bool m_IsActivated;
+
+        public bool IsActivated => m_IsActivated;
+
+        void Awake()
+        {
+            m_IsActivated = startsActivated;
+            UpdateVisual();
+        }
+
+        void Start()
+        {
+            onStateChanged?.Invoke(m_IsActivated);
+        }
+
+        void Reset()
+        {
+            BoxCollider2D range = GetComponent<BoxCollider2D>();
+            range.isTrigger = true;
+            range.offset = new Vector2(0f, -0.2f);
+            range.size = new Vector2(1.5f, 1.2f);
+        }
+
+        void OnDisable()
+        {
+            m_InteractorsInRange.Clear();
+        }
+
+        void OnTriggerEnter2D(Collider2D other)
+        {
+            if (other.attachedRigidbody != null) m_InteractorsInRange.Add(other);
+        }
+
+        void OnTriggerStay2D(Collider2D other)
+        {
+            if (other.attachedRigidbody != null) m_InteractorsInRange.Add(other);
+        }
+
+        void OnTriggerExit2D(Collider2D other)
+        {
+            m_InteractorsInRange.Remove(other);
+        }
+
+        public bool TryInteract(Rigidbody2D interactor)
+        {
+            if (interactor == null || interactor.mass > maximumMass || !IsInRange(interactor)) return false;
+
+            m_IsActivated = !m_IsActivated;
+            UpdateVisual();
+            onStateChanged?.Invoke(m_IsActivated);
+            return true;
+        }
+
+        bool IsInRange(Rigidbody2D interactor)
+        {
+            foreach (Collider2D nearby in m_InteractorsInRange)
+            {
+                if (nearby != null && nearby.attachedRigidbody == interactor) return true;
+            }
+
+            return false;
+        }
+
+        void UpdateVisual()
+        {
+            if (leverSprite != null) leverSprite.sprite = m_IsActivated ? pulledSprite : releasedSprite;
+        }
+    }
+}
