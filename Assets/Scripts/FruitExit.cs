@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Blocks.Character;
+using Blocks.Movement;
 using UnityEngine;
 
 namespace Game
@@ -28,9 +29,18 @@ namespace Game
 
         void OnTriggerEnter2D(Collider2D other)
         {
-            if (!IsExpectedFruit(other)) return;
+            if (!IsExpectedFruit(other, out BuildingBlocksCharacter character)) return;
 
+            bool wasReached = IsReached;
             m_Inside.Add(other);
+            if (!wasReached && character != null)
+            {
+                PlayerMovementAbility move = character.GetComponentInChildren<PlayerMovementAbility>(true);
+                if (move != null && move.JumpVfxPrefab != null)
+                {
+                    Instantiate(move.JumpVfxPrefab, transform.position, move.JumpVfxPrefab.transform.rotation);
+                }
+            }
             if (s_Exits.TrueForAll(exit => exit.IsReached)) AllReached?.Invoke();
         }
 
@@ -39,9 +49,9 @@ namespace Game
             m_Inside.Remove(other);
         }
 
-        bool IsExpectedFruit(Collider2D other)
+        bool IsExpectedFruit(Collider2D other, out BuildingBlocksCharacter character)
         {
-            BuildingBlocksCharacter character = other.GetComponentInParent<BuildingBlocksCharacter>();
+            character = other.GetComponentInParent<BuildingBlocksCharacter>();
             return character != null && !character.IsEliminated && character.name == fruitName;
         }
     }

@@ -35,6 +35,9 @@ namespace Game
         [SerializeField] AudioClip winClip;
         [SerializeField, Range(0f, 1f)] float sfxVolume = 0.8f;
         [SerializeField, Range(0f, 1f)] float musicVolume = 0.6f;
+        [SerializeField] GameObject switchVfxPrefab;
+        [SerializeField] GameObject deathVfxPrefab;
+        [SerializeField] GameObject exitVfxPrefab;
 
         struct CrateState
         {
@@ -48,6 +51,7 @@ namespace Game
         Sprite[] m_Avatars;
         AudioSource m_SfxSource;
         AudioSource m_MusicSource;
+        OneShotVfx m_DefaultPuffVfx;
         readonly List<CrateState> m_Crates = new();
 
         void Awake()
@@ -60,6 +64,12 @@ namespace Game
             {
                 BuildingBlocksCharacter c = characters[i];
                 if (c == null) continue;
+
+                if (m_DefaultPuffVfx == null)
+                {
+                    PlayerMovementAbility move = c.GetComponentInChildren<PlayerMovementAbility>(true);
+                    if (move != null) m_DefaultPuffVfx = move.JumpVfxPrefab;
+                }
 
                 SpriteRenderer sr = c.GetComponentInChildren<SpriteRenderer>(true);
                 if (sr != null) m_Avatars[i] = sr.sprite;
@@ -97,6 +107,12 @@ namespace Game
             {
                 BuildingBlocksCharacter c = characters[i];
                 if (c == null) continue;
+
+                if (m_DefaultPuffVfx == null)
+                {
+                    PlayerMovementAbility move = c.GetComponentInChildren<PlayerMovementAbility>(true);
+                    if (move != null) m_DefaultPuffVfx = move.JumpVfxPrefab;
+                }
 
                 if (!c.gameObject.activeSelf) c.gameObject.SetActive(true);
 
@@ -180,6 +196,8 @@ namespace Game
 
             m_CurrentIndex = nextIndex;
             ApplyActiveCharacter(next);
+            if (current != null) SpawnPuffVfx(switchVfxPrefab, current.transform.position, 0.7f);
+            SpawnPuffVfx(switchVfxPrefab, next.transform.position, 1.15f);
             if (m_SfxSource != null && switchCharacterClip != null)
             {
                 m_SfxSource.PlayOneShot(switchCharacterClip, sfxVolume);
@@ -231,7 +249,9 @@ namespace Game
             {
                 foreach (BuildingBlocksCharacter c in characters)
                 {
-                    if (c != null) PauseCharacter(c);
+                    if (c == null) continue;
+                    if (c.IsEliminated) SpawnPuffVfx(deathVfxPrefab, c.transform.position, 1.8f);
+                    PauseCharacter(c);
                 }
             }
 
@@ -242,6 +262,7 @@ namespace Game
         {
             if (m_IsRestarting || m_HasCompletedLevel) return;
             m_HasCompletedLevel = true;
+            UpdateCratePushAccess(null);
 
             if (m_SfxSource != null && winClip != null)
             {
@@ -249,21 +270,127 @@ namespace Game
                 m_SfxSource.PlayOneShot(winClip, sfxVolume);
             }
 
-            LevelProgress.CompleteScene(SceneManager.GetActiveScene().name);
+            if (characters != null)
+            {
+                foreach (BuildingBlocksCharacter c in characters)
+                {
+                    if (c == null) continue;
+                    PauseCharacter(c);
+                    c.NotifyVictory();
+                    SpawnPuffVfx(exitVfxPrefab, c.transform.position, 1.5f);
+                }
+            }
+
+            string sceneName = SceneManager.GetActiveScene().name;
+            string subtitle = sceneName == "Map1_Room08_GrandFinal"
+                ? "Felicitations ! Jeu termine !"
+                : "Niveau suivant debloque !";
+            if (playerHud != null)
+            {
+                playerHud.ShowVictory("NIVEAU REUSSI !", subtitle);
+            }
+
+            LevelProgress.CompleteScene(sceneName);
             StartCoroutine(CompleteLevelRoutine());
+        }
+
+        void SpawnPuffVfx(GameObject customPrefab, Vector3 position, float scale = 1f)
+        {
+            GameObject prefab = customPrefab != null
+                ? customPrefab
+                : (m_DefaultPuffVfx != null ? m_DefaultPuffVfx.gameObject : null);
+            if (prefab == null) return;
+
+            GameObject instance = Instantiate(prefab, position, prefab.transform.rotation);
+            if (!Mathf.Approximately(scale, 1f))
+            {
+                instance.transform.localScale = prefab.transform.localScale * scale;
+            }
         }
 
         IEnumerator CompleteLevelRoutine()
         {
-            float waitDuration = Mathf.Max(menuReturnDelayOnWin, winClip != null ? winClip.length : 0f);
-            if (waitDuration > 0f)
+            float duration = Mathf.Max(menuReturnDelayOnWin, 2.2f, winClip != null ? winClip.length : 0f);
+            var visuals = new List<(Transform target, Vector3 basePos, Vector3 baseScale, Quaternion baseRot, float tiltSign)>();
+
+            if (characters != null)
             {
-                yield return new WaitForSeconds(waitDuration);
+                for (int i = 0; i < characters.Count; i++)
+                {
+                    BuildingBlocksCharacter c = characters[i];
+                    if (c == null) continue;
+                    SpriteRenderer sr = c.GetComponentInChildren<SpriteRenderer>(true);
+                    Transform visualTransform = sr != null ? sr.transform : c.transform;
+                    visuals.Add((
+                        visualTransform,
+                        visualTransform.localPosition,
+                        visualTransform.localScale,
+                        visualTransform.localRotation,
+                        i % 2 == 0 ? 1f : -1f));
+                }
+            }
+
+            Camera mainCam = Camera.main;
+            float baseOrtho = mainCam != null && mainCam.orthographic ? mainCam.orthographicSize : 0f;
+            float targetOrtho = baseOrtho * 0.9f;
+            bool burst2Done = false;
+            bool burst3Done = false;
+
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                float danceT = Mathf.Clamp01(elapsed / 1.5f);
+                float bounce = Mathf.Abs(Mathf.Sin(danceT * Mathf.PI * 2.5f)) * (1f - danceT * 0.35f);
+                float tilt = Mathf.Sin(danceT * Mathf.PI * 5f) * 9f * (1f - danceT * 0.4f);
+
+                for (int i = 0; i < visuals.Count; i++)
+                {
+                    var v = visuals[i];
+                    if (v.target == null) continue;
+
+                    float yOffset = bounce * 0.45f;
+                    float stretch = bounce * 0.14f;
+                    v.target.localPosition = v.basePos + new Vector3(0f, yOffset, 0f);
+                    v.target.localScale = new Vector3(
+                        v.baseScale.x * (1f - stretch * 0.5f),
+                        v.baseScale.y * (1f + stretch),
+                        v.baseScale.z);
+                    v.target.localRotation = v.baseRot * Quaternion.Euler(0f, 0f, tilt * v.tiltSign);
+                }
+
+                if (mainCam != null && mainCam.orthographic && baseOrtho > 0f)
+                {
+                    float zoomT = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / 0.65f));
+                    mainCam.orthographicSize = Mathf.Lerp(baseOrtho, targetOrtho, zoomT);
+                }
+
+                if (!burst2Done && elapsed >= 0.35f)
+                {
+                    burst2Done = true;
+                    TriggerCelebrationBursts(1.25f);
+                }
+                if (!burst3Done && elapsed >= 0.8f)
+                {
+                    burst3Done = true;
+                    TriggerCelebrationBursts(1.4f);
+                }
+
+                yield return null;
             }
 
             Time.timeScale = 1f;
             HitStop.IsSuspended = false;
             SceneManager.LoadScene("MainMenu");
+        }
+
+        void TriggerCelebrationBursts(float scale)
+        {
+            if (characters == null) return;
+            foreach (BuildingBlocksCharacter c in characters)
+            {
+                if (c != null) SpawnPuffVfx(exitVfxPrefab, c.transform.position, scale);
+            }
         }
 
         IEnumerator RestartLevelRoutine()

@@ -99,6 +99,9 @@ MonoBehaviour:
   plateSprite: {fileID: 2000000000000000011}
   raisedSprite: {fileID: 21300000, guid: 30434a9bc6ad4e449599e871c74e2942, type: 3}
   pressedSprite: {fileID: 21300000, guid: ab82ac253bdc469aa25ebadc5a5fb0b7, type: 3}
+  activateClip: {fileID: 0}
+  activateVolume: 0.8
+  activateVfxPrefab: {fileID: 1564849436770604, guid: 3dcf6d9d9f01e4dca81bbefe5438b7fc, type: 3}
 --- !u!212 &2000000000000000011
 SpriteRenderer:
   serializedVersion: 3

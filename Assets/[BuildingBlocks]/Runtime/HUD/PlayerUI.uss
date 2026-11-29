@@ -371,3 +371,63 @@
 .pause-menu__buttons {
     margin-top: var(--margin-xl);
 }
+
+.win-overlay {
+    display: none;
+    background-color: rgba(18, 32, 42, 0.35);
+}
+
+.win-overlay__card {
+    background-color: rgb(253, 246, 227);
+    border-color: rgb(158, 115, 70);
+    border-width: 5px;
+    border-radius: 22px;
+    padding: 24px 36px;
+}
+
+.win-overlay__header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.win-overlay__badge {
+    width: 48px;
+    height: 48px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.win-overlay__badge--watermelon {
+    background-image: url("../../Art/Characters/Watermelon/cute_watermelon_still.png");
+    margin-right: 14px;
+}
+
+.win-overlay__badge--strawberry {
+    background-image: url("../../Art/Characters/Strawberry/cute_strawberry_still.png");
+    margin-left: 14px;
+}
+
+.win-overlay__title {
+    font-size: 34px;
+    -unity-font-style: bold;
+    letter-spacing: 2px;
+    color: rgb(64, 45, 31);
+    -unity-text-align: middle-center;
+}
+
+.win-overlay__divider {
+    width: 220px;
+    height: 5px;
+    border-radius: 3px;
+    background-color: rgb(120, 191, 23);
+    margin-top: 12px;
+    margin-bottom: 12px;
+}
+
+.win-overlay__subtitle {
+    font-size: 16px;
+    -unity-font-style: bold;
+    letter-spacing: 0;
+    color: rgb(88, 146, 20);
+    -unity-text-align: middle-center;
+}

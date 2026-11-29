@@ -95,6 +95,8 @@ namespace Blocks.Movement
             set => jumpHeight = Mathf.Max(0f, value);
         }
 
+        public OneShotVfx JumpVfxPrefab => jumpVfxPrefab;
+
         public void DisableStaminaCost()
         {
             sprintCostPerSecond = 0f;

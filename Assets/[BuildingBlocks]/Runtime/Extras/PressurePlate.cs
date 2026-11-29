@@ -23,6 +23,9 @@ namespace Blocks.Extras
         [SerializeField] AudioClip activateClip;
         [SerializeField, Range(0f, 1f)] float activateVolume = 0.8f;
 
+        [Header("VFX")]
+        [SerializeField] GameObject activateVfxPrefab;
+
         readonly HashSet<Collider2D> m_OverlappingColliders = new HashSet<Collider2D>();
         bool m_IsPressed;
         AudioSource m_AudioSource;
@@ -104,11 +107,30 @@ namespace Blocks.Extras
 
             m_IsPressed = pressed;
             UpdateVisual();
-            if (pressed && m_AudioSource != null && activateClip != null)
+            if (pressed)
             {
-                m_AudioSource.PlayOneShot(activateClip, activateVolume);
+                if (m_AudioSource != null && activateClip != null)
+                {
+                    m_AudioSource.PlayOneShot(activateClip, activateVolume);
+                }
+                SpawnActivateVfx();
             }
             onStateChanged?.Invoke(m_IsPressed);
+        }
+
+        void SpawnActivateVfx()
+        {
+            if (activateVfxPrefab != null)
+            {
+                Instantiate(activateVfxPrefab, transform.position, activateVfxPrefab.transform.rotation);
+                return;
+            }
+
+            var move = FindAnyObjectByType<Blocks.Movement.PlayerMovementAbility>();
+            if (move != null && move.JumpVfxPrefab != null)
+            {
+                Instantiate(move.JumpVfxPrefab, transform.position, move.JumpVfxPrefab.transform.rotation);
+            }
         }
 
         void UpdateVisual()

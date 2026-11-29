@@ -153,3 +153,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Blocks.Runtime::Blocks.Extras.WindFan
   maximumMass: 1
   windForce: {x: 0, y: 20}
+  windLoopClip: {fileID: 0}
+  windVolume: 0.5
+  windParticleMaterial: {fileID: 2100000, guid: 5da07d4f437a2aa4e889a82748161b3a, type: 2}
+  windParticleRate: 18
+  windParticleColor: {r: 0.88, g: 0.96, b: 1, a: 0.55}

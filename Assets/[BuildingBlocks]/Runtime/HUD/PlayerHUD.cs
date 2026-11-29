@@ -32,6 +32,10 @@ namespace Blocks.HUD
         const string k_AttackSlotsName = "attack-slots";
         const string k_SwitchButtonName = "switch-player-button";
         const string k_AvatarImageName = "avatar-image";
+        const string k_WinOverlayName = "win-overlay";
+        const string k_WinCardName = "win-card";
+        const string k_WinTitleName = "win-title";
+        const string k_WinSubtitleName = "win-subtitle";
 
         [Header("References")]
         [SerializeField] BuildingBlocksCharacter character;
@@ -58,6 +62,10 @@ namespace Blocks.HUD
         AttackSlotsView m_AttackSlots;
         VisualElement m_RespawnOverlay;
         Label m_RespawnCountdown;
+        VisualElement m_WinOverlay;
+        VisualElement m_WinCard;
+        Label m_WinTitle;
+        Label m_WinSubtitle;
         Button m_SwitchButton;
         VisualElement m_AvatarImage;
         InputActionMap m_GameplayMap;
@@ -65,12 +73,14 @@ namespace Blocks.HUD
 
         bool m_IsPaused;
         bool m_SwitchButtonBound;
+        bool m_WinShown;
         string m_PendingSwitchLabel;
         string m_SwitchShortcutLabel;
         string m_SwitchShortcutKeys;
         Sprite m_PendingAvatar;
         float m_HudOpacity = 1f;
         float m_MenuOpacity;
+        float m_WinAnimTime;
 
         /// <summary>
         /// True while the game is frozen and the menu is on screen. Nothing here reads it, but pause is
@@ -166,6 +176,7 @@ namespace Blocks.HUD
             float step = fadeDuration > 0f ? Time.unscaledDeltaTime / fadeDuration : 1f;
             UpdateHudFade(step);
             UpdateMenuFade(step);
+            UpdateWinAnimation();
             UpdateAttackSlots();
         }
 
@@ -256,6 +267,12 @@ namespace Blocks.HUD
             m_RespawnOverlay = root.Q<VisualElement>(k_RespawnOverlayName);
             m_RespawnCountdown = root.Q<Label>(k_RespawnCountdownName);
             HideRespawnOverlay();
+
+            m_WinOverlay = root.Q<VisualElement>(k_WinOverlayName);
+            m_WinCard = root.Q<VisualElement>(k_WinCardName);
+            m_WinTitle = root.Q<Label>(k_WinTitleName);
+            m_WinSubtitle = root.Q<Label>(k_WinSubtitleName);
+            if (!m_WinShown) HideWinOverlay();
 
             if (character == null) return;
 
@@ -525,6 +542,51 @@ namespace Blocks.HUD
         {
             if (m_RespawnOverlay == null) return;
             m_RespawnOverlay.style.display = DisplayStyle.None;
+        }
+
+        public void ShowVictory(string title = null, string subtitle = null)
+        {
+            m_WinShown = true;
+            m_WinAnimTime = 0f;
+
+            if (m_WinTitle != null && !string.IsNullOrEmpty(title)) m_WinTitle.text = title;
+            if (m_WinSubtitle != null && !string.IsNullOrEmpty(subtitle)) m_WinSubtitle.text = subtitle;
+
+            if (m_WinOverlay != null)
+            {
+                m_WinOverlay.style.display = DisplayStyle.Flex;
+                m_WinOverlay.style.opacity = 0f;
+            }
+            if (m_WinCard != null)
+            {
+                m_WinCard.style.scale = new Scale(new Vector3(0.6f, 0.6f, 1f));
+            }
+        }
+
+        void UpdateWinAnimation()
+        {
+            if (!m_WinShown || m_WinOverlay == null) return;
+
+            m_WinAnimTime += Time.unscaledDeltaTime;
+            float fadeT = Mathf.Clamp01(m_WinAnimTime / 0.25f);
+            m_WinOverlay.style.opacity = fadeT;
+
+            if (m_WinCard != null)
+            {
+                float t = Mathf.Clamp01(m_WinAnimTime / 0.42f);
+                float c1 = 1.70158f;
+                float c3 = c1 + 1f;
+                float inv = t - 1f;
+                float easeOutBack = 1f + c3 * inv * inv * inv + c1 * inv * inv;
+                float s = Mathf.LerpUnclamped(0.6f, 1f, easeOutBack);
+                m_WinCard.style.scale = new Scale(new Vector3(s, s, 1f));
+            }
+        }
+
+        void HideWinOverlay()
+        {
+            if (m_WinOverlay == null) return;
+            m_WinOverlay.style.display = DisplayStyle.None;
         }
     }
 }

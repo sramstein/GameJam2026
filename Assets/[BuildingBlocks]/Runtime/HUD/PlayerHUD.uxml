@@ -21,6 +21,17 @@
             <ui:VisualElement picking-mode="Ignore" class="respawn-overlay__divider"/>
             <ui:Label name="respawn-countdown" text="3" picking-mode="Ignore" class="respawn-overlay__countdown"/>
         </ui:VisualElement>
+        <ui:VisualElement name="win-overlay" picking-mode="Ignore" class="blocks-overlay win-overlay">
+            <ui:VisualElement name="win-card" picking-mode="Ignore" class="blocks-modal win-overlay__card">
+                <ui:VisualElement picking-mode="Ignore" class="win-overlay__header">
+                    <ui:VisualElement picking-mode="Ignore" class="win-overlay__badge win-overlay__badge--watermelon"/>
+                    <ui:Label name="win-title" text="NIVEAU REUSSI !" picking-mode="Ignore" class="win-overlay__title"/>
+                    <ui:VisualElement picking-mode="Ignore" class="win-overlay__badge win-overlay__badge--strawberry"/>
+                </ui:VisualElement>
+                <ui:VisualElement picking-mode="Ignore" class="win-overlay__divider"/>
+                <ui:Label name="win-subtitle" text="Niveau suivant debloque !" picking-mode="Ignore" class="win-overlay__subtitle"/>
+            </ui:VisualElement>
+        </ui:VisualElement>
     </ui:VisualElement>
     <ui:Instance template="PauseMenu" name="pause-menu-host" picking-mode="Ignore" class="pause-menu-host"/>
 </ui:UXML>

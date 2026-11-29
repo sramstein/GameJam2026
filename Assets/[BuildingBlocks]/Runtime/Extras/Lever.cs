@@ -24,6 +24,9 @@ namespace Blocks.Extras
         [SerializeField] AudioClip activateClip;
         [SerializeField, Range(0f, 1f)] float activateVolume = 0.8f;
 
+        [Header("VFX")]
+        [SerializeField] GameObject activateVfxPrefab;
+
         readonly HashSet<Collider2D> m_InteractorsInRange = new HashSet<Collider2D>();
         bool m_IsActivated;
         AudioSource m_AudioSource;
@@ -88,8 +91,26 @@ namespace Blocks.Extras
             {
                 m_AudioSource.PlayOneShot(activateClip, activateVolume);
             }
+            SpawnActivateVfx(interactor);
             onStateChanged?.Invoke(m_IsActivated);
             return true;
+        }
+
+        void SpawnActivateVfx(Rigidbody2D interactor)
+        {
+            if (activateVfxPrefab != null)
+            {
+                Instantiate(activateVfxPrefab, transform.position, activateVfxPrefab.transform.rotation);
+                return;
+            }
+
+            Blocks.Movement.PlayerMovementAbility move = interactor != null
+                ? interactor.GetComponentInChildren<Blocks.Movement.PlayerMovementAbility>(true)
+                : FindAnyObjectByType<Blocks.Movement.PlayerMovementAbility>();
+            if (move != null && move.JumpVfxPrefab != null)
+            {
+                Instantiate(move.JumpVfxPrefab, transform.position, move.JumpVfxPrefab.transform.rotation);
+            }
         }
 
         bool IsInRange(Rigidbody2D interactor)
