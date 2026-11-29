@@ -236,10 +236,43 @@
     margin-top: 2px;
 }
 
-.switch-player-button {
+.top-left-actions {
     position: absolute;
     top: var(--margin-md);
     left: var(--margin-md);
+    flex-direction: row;
+    align-items: center;
+}
+
+.switch-player-button {
+    margin-right: var(--margin-sm);
+}
+
+.fruit-counter {
+    position: absolute;
+    top: var(--margin-md);
+    align-self: center;
+    flex-direction: row;
+    align-items: center;
+    background-color: var(--color-panel-background);
+    border-radius: 14px;
+    padding: 4px 12px;
+    display: none;
+}
+
+.fruit-counter__icon {
+    width: 20px;
+    height: 20px;
+    margin-right: 8px;
+    background-image: url("../../Art/Characters/Strawberry/cute_strawberry_still.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.fruit-counter__label {
+    font-size: var(--text-sm);
+    -unity-font-style: bold;
+    color: var(--color-default);
+    letter-spacing: 0;
 }
 
 /* ---------------------------------------------------------------------------------------------

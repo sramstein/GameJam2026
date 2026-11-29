@@ -31,6 +31,9 @@ namespace Blocks.HUD
         const string k_PauseHintKeyName = "pause-hint-key";
         const string k_AttackSlotsName = "attack-slots";
         const string k_SwitchButtonName = "switch-player-button";
+        const string k_RestartButtonName = "restart-button";
+        const string k_FruitCounterName = "fruit-counter";
+        const string k_FruitCounterLabelName = "fruit-counter-label";
         const string k_AvatarImageName = "avatar-image";
         const string k_WinOverlayName = "win-overlay";
         const string k_WinCardName = "win-card";
@@ -67,16 +70,24 @@ namespace Blocks.HUD
         Label m_WinTitle;
         Label m_WinSubtitle;
         Button m_SwitchButton;
+        Button m_RestartButton;
+        VisualElement m_FruitCounter;
+        Label m_FruitCounterLabel;
         VisualElement m_AvatarImage;
         InputActionMap m_GameplayMap;
         PlayerAttackAbility m_Attack;
 
         bool m_IsPaused;
         bool m_SwitchButtonBound;
+        bool m_RestartButtonBound;
         bool m_WinShown;
         string m_PendingSwitchLabel;
         string m_SwitchShortcutLabel;
         string m_SwitchShortcutKeys;
+        string m_RestartShortcutLabel;
+        string m_RestartShortcutKeys;
+        int m_PendingFruitsCollected;
+        int m_PendingFruitsTotal;
         Sprite m_PendingAvatar;
         float m_HudOpacity = 1f;
         float m_MenuOpacity;
@@ -93,6 +104,8 @@ namespace Blocks.HUD
         public event Action<bool> OnPauseChanged;
 
         public event Action SwitchCharacterRequested;
+
+        public event Action RestartRequested;
 
         void Awake()
         {
@@ -137,6 +150,7 @@ namespace Blocks.HUD
             m_Stack?.Bind();
             if (m_Menu != null) m_Menu.Bind();
             BindSwitchButton();
+            BindRestartButton();
 
             if (character == null) return;
             character.OnRespawning += HandleRespawning;
@@ -163,6 +177,7 @@ namespace Blocks.HUD
 
             m_Menu?.Unbind();
             UnbindSwitchButton();
+            UnbindRestartButton();
 
             if (character == null) return;
             character.OnRespawning -= HandleRespawning;
@@ -216,6 +231,21 @@ namespace Blocks.HUD
             }
         }
 
+        public void RestartLevel()
+        {
+            SetPaused(false);
+            HitStop.IsSuspended = false;
+            if (RestartRequested != null)
+            {
+                RestartRequested.Invoke();
+                return;
+            }
+
+            Scene active = SceneManager.GetActiveScene();
+            if (active.buildIndex >= 0) SceneManager.LoadScene(active.buildIndex);
+            else SceneManager.LoadScene(active.name);
+        }
+
         /// <summary>Closes the game. Wired to the menu's Quit button.</summary>
         public void Quit()
         {
@@ -246,6 +276,7 @@ namespace Blocks.HUD
                 m_Menu.Build(BuildMenuSections());
                 m_Menu.Bind();
                 m_Menu.ResumeRequested += HandleResumeRequested;
+                m_Menu.RestartRequested += RestartLevel;
                 m_Menu.MainMenuRequested += ReturnToMainMenu;
                 m_Menu.QuitRequested += Quit;
                 m_Menu.SetOpacity(m_MenuOpacity);
@@ -262,6 +293,8 @@ namespace Blocks.HUD
             FillPauseHint(root);
             BuildAttackSlots(root);
             SetupSwitchButton(root);
+            SetupRestartButton(root);
+            SetupFruitCounter(root);
             SetupAvatar(root);
 
             m_RespawnOverlay = root.Q<VisualElement>(k_RespawnOverlayName);
@@ -355,6 +388,23 @@ namespace Blocks.HUD
             }
         }
 
+        public void SetRestartShortcut(string label, string keys)
+        {
+            m_RestartShortcutLabel = label;
+            m_RestartShortcutKeys = keys;
+            if (m_Menu != null && m_Menu.IsValid)
+            {
+                m_Menu.Build(BuildMenuSections());
+            }
+        }
+
+        public void SetFruitCount(int collected, int total)
+        {
+            m_PendingFruitsCollected = collected;
+            m_PendingFruitsTotal = total;
+            RefreshFruitCounter();
+        }
+
         ControlSection[] BuildMenuSections()
         {
             var filtered = new System.Collections.Generic.List<ControlSection>();
@@ -368,12 +418,18 @@ namespace Blocks.HUD
                 }
             }
 
+            var extraRows = new System.Collections.Generic.List<ControlRow>();
             if (!string.IsNullOrEmpty(m_SwitchShortcutLabel) && !string.IsNullOrEmpty(m_SwitchShortcutKeys))
             {
-                filtered.Add(new ControlSection("Player", new[]
-                {
-                    new ControlRow(m_SwitchShortcutLabel, m_SwitchShortcutKeys)
-                }));
+                extraRows.Add(new ControlRow(m_SwitchShortcutLabel, m_SwitchShortcutKeys));
+            }
+            if (!string.IsNullOrEmpty(m_RestartShortcutLabel) && !string.IsNullOrEmpty(m_RestartShortcutKeys))
+            {
+                extraRows.Add(new ControlRow(m_RestartShortcutLabel, m_RestartShortcutKeys));
+            }
+            if (extraRows.Count > 0)
+            {
+                filtered.Add(new ControlSection("Player", extraRows.ToArray()));
             }
 
             return filtered.ToArray();
@@ -434,6 +490,54 @@ namespace Blocks.HUD
         {
             m_SwitchButton?.Blur();
             SwitchCharacterRequested?.Invoke();
+        }
+
+        void SetupRestartButton(VisualElement root)
+        {
+            UnbindRestartButton();
+            m_RestartButton = root.Q<Button>(k_RestartButtonName);
+            if (m_RestartButton == null) return;
+
+            m_RestartButton.focusable = false;
+            BindRestartButton();
+        }
+
+        void BindRestartButton()
+        {
+            if (m_RestartButtonBound || m_RestartButton == null) return;
+            m_RestartButton.clicked += HandleRestartClicked;
+            m_RestartButtonBound = true;
+        }
+
+        void UnbindRestartButton()
+        {
+            if (!m_RestartButtonBound || m_RestartButton == null) return;
+            m_RestartButton.clicked -= HandleRestartClicked;
+            m_RestartButtonBound = false;
+        }
+
+        void HandleRestartClicked()
+        {
+            m_RestartButton?.Blur();
+            RestartLevel();
+        }
+
+        void SetupFruitCounter(VisualElement root)
+        {
+            m_FruitCounter = root.Q<VisualElement>(k_FruitCounterName);
+            m_FruitCounterLabel = root.Q<Label>(k_FruitCounterLabelName);
+            RefreshFruitCounter();
+        }
+
+        void RefreshFruitCounter()
+        {
+            if (m_FruitCounter == null) return;
+
+            m_FruitCounter.style.display = m_PendingFruitsTotal > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            if (m_FruitCounterLabel != null)
+            {
+                m_FruitCounterLabel.text = $"{m_PendingFruitsCollected} / {m_PendingFruitsTotal}";
+            }
         }
 
         void UpdateHudFade(float step)

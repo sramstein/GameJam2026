@@ -25,6 +25,7 @@ namespace Game
         [SerializeField] CameraFeedback cameraFeedback;
         [SerializeField] LevelAudio levelAudio;
         [SerializeField] Key switchKey = Key.Tab;
+        [SerializeField] Key restartKey = Key.R;
         [SerializeField] float secondCharacterJumpMultiplier = 1.35f;
         [SerializeField] float restartDelayOnDeath = 3f;
         [SerializeField] float menuReturnDelayOnWin = 1.5f;
@@ -52,6 +53,9 @@ namespace Game
         AudioSource m_SfxSource;
         AudioSource m_MusicSource;
         OneShotVfx m_DefaultPuffVfx;
+        int m_CollectedFruits;
+        int m_TotalFruits;
+        readonly List<FruitCollectible> m_Collectibles = new();
         readonly List<CrateState> m_Crates = new();
 
         void Awake()
@@ -95,6 +99,7 @@ namespace Game
             SetupAudio();
             FruitExit.AllReached += HandleExitsReached;
             CachePushableCrates();
+            SetupFruitCollectibles();
 
             if (characters == null || characters.Count == 0) return;
 
@@ -141,7 +146,13 @@ namespace Game
                 {
                     playerHud.SetSwitchShortcut("Switch Player", switchKey.ToString());
                 }
+                if (restartKey != Key.None)
+                {
+                    playerHud.SetRestartShortcut("Recommencer", restartKey.ToString());
+                }
                 playerHud.SwitchCharacterRequested += SwitchToNext;
+                playerHud.RestartRequested += RestartLevel;
+                playerHud.SetFruitCount(m_CollectedFruits, m_TotalFruits);
             }
         }
 
@@ -152,6 +163,12 @@ namespace Game
             if (switchKey != Key.None && Keyboard.current != null && Keyboard.current[switchKey].wasPressedThisFrame)
             {
                 SwitchToNext();
+            }
+
+            if (restartKey != Key.None && Keyboard.current != null && Keyboard.current[restartKey].wasPressedThisFrame &&
+                (playerHud == null || !playerHud.IsPaused))
+            {
+                RestartLevel();
             }
         }
 
@@ -168,9 +185,27 @@ namespace Game
             if (playerHud != null)
             {
                 playerHud.SwitchCharacterRequested -= SwitchToNext;
+                playerHud.RestartRequested -= RestartLevel;
+            }
+
+            foreach (FruitCollectible collectible in m_Collectibles)
+            {
+                if (collectible != null) collectible.Collected -= HandleFruitCollected;
             }
 
             FruitExit.AllReached -= HandleExitsReached;
+        }
+
+        public void RestartLevel()
+        {
+            if (m_IsRestarting || m_HasCompletedLevel) return;
+            m_IsRestarting = true;
+            Time.timeScale = 1f;
+            HitStop.IsSuspended = false;
+
+            Scene activeScene = SceneManager.GetActiveScene();
+            if (activeScene.buildIndex >= 0) SceneManager.LoadScene(activeScene.buildIndex);
+            else SceneManager.LoadScene(activeScene.name);
         }
 
         public void SwitchToNext()
@@ -285,12 +320,17 @@ namespace Game
             string subtitle = sceneName == "Map1_Room08_GrandFinal"
                 ? "Felicitations ! Jeu termine !"
                 : "Niveau suivant debloque !";
+            if (m_TotalFruits > 0)
+            {
+                subtitle += $"  ({m_CollectedFruits}/{m_TotalFruits} fruits)";
+            }
             if (playerHud != null)
             {
                 playerHud.ShowVictory("NIVEAU REUSSI !", subtitle);
             }
 
             LevelProgress.CompleteScene(sceneName);
+            LevelProgress.RecordCollectedFruits(sceneName, m_CollectedFruits);
             StartCoroutine(CompleteLevelRoutine());
         }
 
@@ -489,6 +529,83 @@ namespace Game
                 UpdateButtonLabel();
             }
             if (levelAudio != null) levelAudio.SetPlayer(target);
+        }
+
+        void SetupFruitCollectibles()
+        {
+            m_Collectibles.Clear();
+            m_CollectedFruits = 0;
+
+            FruitCollectible[] existing = FindObjectsByType<FruitCollectible>(
+                FindObjectsInactive.Exclude,
+                FindObjectsSortMode.None);
+
+            if (existing.Length > 0)
+            {
+                m_Collectibles.AddRange(existing);
+            }
+            else if (TryGetDefaultCollectiblePositions(SceneManager.GetActiveScene().name, out Vector3[] positions))
+            {
+                FruitCollectible prefab = Resources.Load<FruitCollectible>("FruitCollectible");
+                if (prefab != null)
+                {
+                    for (int i = 0; i < positions.Length; i++)
+                    {
+                        FruitCollectible spawned = Instantiate(prefab, positions[i], Quaternion.identity);
+                        spawned.Configure(i % 2 == 0);
+                        m_Collectibles.Add(spawned);
+                    }
+                }
+            }
+
+            m_TotalFruits = m_Collectibles.Count;
+            foreach (FruitCollectible collectible in m_Collectibles)
+            {
+                if (collectible != null) collectible.Collected += HandleFruitCollected;
+            }
+        }
+
+        void HandleFruitCollected(FruitCollectible collectible)
+        {
+            m_CollectedFruits++;
+            if (playerHud != null)
+            {
+                playerHud.SetFruitCount(m_CollectedFruits, m_TotalFruits);
+            }
+        }
+
+        static bool TryGetDefaultCollectiblePositions(string sceneName, out Vector3[] positions)
+        {
+            switch (sceneName)
+            {
+                case "Map1_Room01_PressurePlate":
+                    positions = new[] { new Vector3(4.5f, 3.2f, 0f), new Vector3(16.0f, 4.8f, 0f), new Vector3(25.0f, 3.2f, 0f) };
+                    return true;
+                case "Map1_Room02_ElevatorCombo":
+                    positions = new[] { new Vector3(3.5f, 3.2f, 0f), new Vector3(15.5f, 5.2f, 0f), new Vector3(25.0f, 9.2f, 0f) };
+                    return true;
+                case "Map1_Room03_TimedPlatform":
+                    positions = new[] { new Vector3(12.5f, 2.2f, 0f), new Vector3(16.5f, 6.2f, 0f), new Vector3(26.0f, 6.2f, 0f) };
+                    return true;
+                case "Map1_Room04_Crate":
+                    positions = new[] { new Vector3(8.5f, 3.2f, 0f), new Vector3(3.5f, 11.2f, 0f), new Vector3(26.5f, 8.2f, 0f) };
+                    return true;
+                case "Map1_Room05_Lever":
+                    positions = new[] { new Vector3(3.0f, 3.2f, 0f), new Vector3(3.5f, 8.2f, 0f), new Vector3(27.5f, 7.2f, 0f) };
+                    return true;
+                case "Map1_Room06_Fan":
+                    positions = new[] { new Vector3(9.5f, 7.5f, 0f), new Vector3(16.5f, 14.2f, 0f), new Vector3(26.5f, 3.2f, 0f) };
+                    return true;
+                case "Map1_Room07_Counterweight":
+                    positions = new[] { new Vector3(9.0f, 2.5f, 0f), new Vector3(16.0f, 7.2f, 0f), new Vector3(29.5f, 10.2f, 0f) };
+                    return true;
+                case "Map1_Room08_GrandFinal":
+                    positions = new[] { new Vector3(3.0f, 3.2f, 0f), new Vector3(18.0f, 13.2f, 0f), new Vector3(45.0f, 22.2f, 0f) };
+                    return true;
+                default:
+                    positions = null;
+                    return false;
+            }
         }
 
         void SetupAudio()

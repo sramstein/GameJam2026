@@ -11,7 +11,14 @@
                 <ui:VisualElement name="avatar-ring" picking-mode="Ignore" class="avatar-ring"/>
             </ui:VisualElement>
         </ui:VisualElement>
-        <ui:Button name="switch-player-button" text="Changer de perso" class="blocks-button blocks-button--sm switch-player-button"/>
+        <ui:VisualElement name="top-left-actions" picking-mode="Ignore" class="top-left-actions">
+            <ui:Button name="switch-player-button" text="Changer de perso" class="blocks-button blocks-button--sm switch-player-button"/>
+            <ui:Button name="restart-button" text="Recommencer (R)" class="blocks-button blocks-button--sm restart-button"/>
+        </ui:VisualElement>
+        <ui:VisualElement name="fruit-counter" picking-mode="Ignore" class="fruit-counter">
+            <ui:VisualElement picking-mode="Ignore" class="fruit-counter__icon"/>
+            <ui:Label name="fruit-counter-label" text="0 / 3" picking-mode="Ignore" class="fruit-counter__label"/>
+        </ui:VisualElement>
         <ui:VisualElement name="pause-hint" picking-mode="Ignore" class="pause-hint">
             <ui:Label name="pause-hint-key" text="ESC" picking-mode="Ignore" class="pause-hint__key"/>
             <ui:Label name="pause-hint-label" text="Pause" picking-mode="Ignore" class="blocks-label--dim pause-hint__label"/>

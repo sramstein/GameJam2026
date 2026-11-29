@@ -72,6 +72,8 @@ namespace Game
                     string targetScene = entry.sceneName;
                     bool unlocked = LevelProgress.IsSceneUnlocked(targetScene);
                     string label = string.IsNullOrWhiteSpace(entry.displayName) ? targetScene : entry.displayName;
+                    int bestFruits = LevelProgress.GetBestFruits(targetScene);
+                    if (bestFruits > 0) label += $"  [{bestFruits}/3]";
                     if (!unlocked) label += "  (Verrouille)";
 
                     var btn = new Button(() => LoadLevel(targetScene))

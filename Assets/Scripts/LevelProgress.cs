@@ -63,7 +63,29 @@ namespace Game
         public static void ResetProgress()
         {
             PlayerPrefs.DeleteKey(PrefKey);
+            foreach (string scene in OrderedLevelScenes)
+            {
+                PlayerPrefs.DeleteKey("Game.BestFruits." + scene);
+            }
             PlayerPrefs.Save();
+        }
+
+        public static int GetBestFruits(string sceneName)
+        {
+            if (string.IsNullOrWhiteSpace(sceneName)) return 0;
+            return Mathf.Max(0, PlayerPrefs.GetInt("Game.BestFruits." + sceneName, 0));
+        }
+
+        public static void RecordCollectedFruits(string sceneName, int count)
+        {
+            if (string.IsNullOrWhiteSpace(sceneName) || count <= 0) return;
+
+            int best = GetBestFruits(sceneName);
+            if (count > best)
+            {
+                PlayerPrefs.SetInt("Game.BestFruits." + sceneName, count);
+                PlayerPrefs.Save();
+            }
         }
     }
 }

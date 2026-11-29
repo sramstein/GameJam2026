@@ -16,6 +16,7 @@ namespace Blocks.HUD
         const string k_RootName = "pause-menu";
         const string k_ColumnsName = "pause-menu-columns";
         const string k_ResumeName = "resume-button";
+        const string k_RestartName = "restart-button";
         const string k_MainMenuName = "main-menu-button";
         const string k_QuitName = "quit-button";
 
@@ -33,6 +34,7 @@ namespace Blocks.HUD
         readonly VisualElement m_Root;
         readonly VisualElement m_Columns;
         readonly Button m_Resume;
+        readonly Button m_Restart;
         readonly Button m_MainMenu;
         readonly Button m_Quit;
 
@@ -40,6 +42,8 @@ namespace Blocks.HUD
 
         /// <summary>Raised when Resume is pressed.</summary>
         public event Action ResumeRequested;
+
+        public event Action RestartRequested;
 
         public event Action MainMenuRequested;
 
@@ -56,6 +60,7 @@ namespace Blocks.HUD
 
             m_Columns = m_Root.Q<VisualElement>(k_ColumnsName);
             m_Resume = m_Root.Q<Button>(k_ResumeName);
+            m_Restart = m_Root.Q<Button>(k_RestartName);
             m_MainMenu = m_Root.Q<Button>(k_MainMenuName);
             m_Quit = m_Root.Q<Button>(k_QuitName);
         }
@@ -81,6 +86,7 @@ namespace Blocks.HUD
             m_Bound = true;
 
             if (m_Resume != null) m_Resume.clicked += HandleResumeClicked;
+            if (m_Restart != null) m_Restart.clicked += HandleRestartClicked;
             if (m_MainMenu != null) m_MainMenu.clicked += HandleMainMenuClicked;
             if (m_Quit != null) m_Quit.clicked += HandleQuitClicked;
         }
@@ -91,6 +97,7 @@ namespace Blocks.HUD
             m_Bound = false;
 
             if (m_Resume != null) m_Resume.clicked -= HandleResumeClicked;
+            if (m_Restart != null) m_Restart.clicked -= HandleRestartClicked;
             if (m_MainMenu != null) m_MainMenu.clicked -= HandleMainMenuClicked;
             if (m_Quit != null) m_Quit.clicked -= HandleQuitClicked;
         }
@@ -177,6 +184,8 @@ namespace Blocks.HUD
         }
 
         void HandleResumeClicked() => ResumeRequested?.Invoke();
+
+        void HandleRestartClicked() => RestartRequested?.Invoke();
 
         void HandleMainMenuClicked() => MainMenuRequested?.Invoke();
 
