@@ -361,8 +361,6 @@ MonoBehaviour:
     sceneName: Map1_Room07_Counterweight
   - displayName: Niveau 8 - Grand Final
     sceneName: Map1_Room08_GrandFinal
-  - displayName: Mechanics Test Room
-    sceneName: MechanicsTestRoom
 --- !u!4 &300004
 Transform:
   m_ObjectHideFlags: 0
