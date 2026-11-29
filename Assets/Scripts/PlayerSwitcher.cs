@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using Blocks.Attack;
+using Blocks.Audio;
 using Blocks.Character;
 using Blocks.Extras;
 using Blocks.GameFeel;
@@ -31,6 +32,7 @@ namespace Game
         [SerializeField] AudioClip switchCharacterClip;
         [SerializeField] AudioClip musicClip;
         [SerializeField] AudioClip deathClip;
+        [SerializeField] AudioClip winClip;
         [SerializeField, Range(0f, 1f)] float sfxVolume = 0.8f;
         [SerializeField, Range(0f, 1f)] float musicVolume = 0.6f;
 
@@ -241,15 +243,22 @@ namespace Game
             if (m_IsRestarting || m_HasCompletedLevel) return;
             m_HasCompletedLevel = true;
 
+            if (m_SfxSource != null && winClip != null)
+            {
+                AudioHelper.WarmUp(winClip);
+                m_SfxSource.PlayOneShot(winClip, sfxVolume);
+            }
+
             LevelProgress.CompleteScene(SceneManager.GetActiveScene().name);
             StartCoroutine(CompleteLevelRoutine());
         }
 
         IEnumerator CompleteLevelRoutine()
         {
-            if (menuReturnDelayOnWin > 0f)
+            float waitDuration = Mathf.Max(menuReturnDelayOnWin, winClip != null ? winClip.length : 0f);
+            if (waitDuration > 0f)
             {
-                yield return new WaitForSeconds(menuReturnDelayOnWin);
+                yield return new WaitForSeconds(waitDuration);
             }
 
             Time.timeScale = 1f;
@@ -360,8 +369,9 @@ namespace Game
             if (switchCharacterClip == null) switchCharacterClip = Resources.Load<AudioClip>("Audio/Switch");
             if (musicClip == null) musicClip = Resources.Load<AudioClip>("Audio/Music");
             if (deathClip == null) deathClip = Resources.Load<AudioClip>("Audio/Death");
+            if (winClip == null) winClip = Resources.Load<AudioClip>("Audio/Win");
 
-            if (switchCharacterClip != null || deathClip != null)
+            if (switchCharacterClip != null || deathClip != null || winClip != null)
             {
                 m_SfxSource = gameObject.AddComponent<AudioSource>();
                 m_SfxSource.playOnAwake = false;
