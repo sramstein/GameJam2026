@@ -317,7 +317,7 @@ namespace Game
             }
 
             string sceneName = SceneManager.GetActiveScene().name;
-            string subtitle = sceneName == "Map1_Room08_GrandFinal"
+            string subtitle = sceneName == "Map1_Room10_GrandFinal3"
                 ? "Felicitations ! Jeu termine !"
                 : "Niveau suivant debloque !";
             if (m_TotalFruits > 0)
@@ -601,6 +601,12 @@ namespace Game
                     return true;
                 case "Map1_Room08_GrandFinal":
                     positions = new[] { new Vector3(3.0f, 3.2f, 0f), new Vector3(18.0f, 13.2f, 0f), new Vector3(45.0f, 22.2f, 0f) };
+                    return true;
+                case "Map1_Room09_GrandFinal2":
+                    positions = new[] { new Vector3(12.5f, 9.2f, 0f), new Vector3(28.5f, 14.2f, 0f), new Vector3(11.5f, 21.2f, 0f) };
+                    return true;
+                case "Map1_Room10_GrandFinal3":
+                    positions = new[] { new Vector3(20.5f, 8.2f, 0f), new Vector3(45.0f, 14.2f, 0f), new Vector3(11.5f, 21.2f, 0f) };
                     return true;
                 default:
                     positions = null;
