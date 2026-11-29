@@ -6740,16 +6740,6 @@ Tilemap:
       m_TileObjectToInstantiateIndex: 65535
       dummyAlignment: 0
       m_AllTileFlags: 2147483649
-  - first: {x: 23, y: 18, z: 0}
-    second:
-      serializedVersion: 2
-      m_TileIndex: 0
-      m_TileSpriteIndex: 0
-      m_TileMatrixIndex: 0
-      m_TileColorIndex: 0
-      m_TileObjectToInstantiateIndex: 65535
-      dummyAlignment: 0
-      m_AllTileFlags: 2147483649
   - first: {x: 27, y: 18, z: 0}
     second:
       serializedVersion: 2
@@ -7041,16 +7031,6 @@ Tilemap:
       dummyAlignment: 0
       m_AllTileFlags: 2147483649
   - first: {x: 22, y: 19, z: 0}
-    second:
-      serializedVersion: 2
-      m_TileIndex: 0
-      m_TileSpriteIndex: 0
-      m_TileMatrixIndex: 0
-      m_TileColorIndex: 0
-      m_TileObjectToInstantiateIndex: 65535
-      dummyAlignment: 0
-      m_AllTileFlags: 2147483649
-  - first: {x: 23, y: 19, z: 0}
     second:
       serializedVersion: 2
       m_TileIndex: 0
@@ -7355,16 +7335,6 @@ Tilemap:
       serializedVersion: 2
       m_TileIndex: 0
       m_TileSpriteIndex: 0
-      m_TileMatrixIndex: 0
-      m_TileColorIndex: 0
-      m_TileObjectToInstantiateIndex: 65535
-      dummyAlignment: 0
-      m_AllTileFlags: 2147483649
-  - first: {x: 23, y: 20, z: 0}
-    second:
-      serializedVersion: 2
-      m_TileIndex: 2
-      m_TileSpriteIndex: 2
       m_TileMatrixIndex: 0
       m_TileColorIndex: 0
       m_TileObjectToInstantiateIndex: 65535
@@ -9143,13 +9113,13 @@ Tilemap:
   m_AnimatedTiles: {}
   m_TileAssetArray:
   - serializedVersion: 2
-    m_RefCount: 579
+    m_RefCount: 577
     m_Data: {fileID: 11400000, guid: aa56ec2e35f34569992345a31187587e, type: 2}
   - serializedVersion: 2
     m_RefCount: 14
     m_Data: {fileID: 11400000, guid: c929d91b841e48c5a8a9f0076977481c, type: 2}
   - serializedVersion: 2
-    m_RefCount: 13
+    m_RefCount: 12
     m_Data: {fileID: 11400000, guid: 5599977012bc4c948f5a6d61cce113d1, type: 2}
   - serializedVersion: 2
     m_RefCount: 80
@@ -9159,13 +9129,13 @@ Tilemap:
     m_Data: {fileID: 11400000, guid: c92b244164934b49bd987820cd9c716f, type: 2}
   m_TileSpriteArray:
   - serializedVersion: 2
-    m_RefCount: 579
+    m_RefCount: 577
     m_Data: {fileID: 21300000, guid: 6ebb10c4d49642d8a2e02b62076b0bb8, type: 3}
   - serializedVersion: 2
     m_RefCount: 14
     m_Data: {fileID: 21300000, guid: be616643aeab4a32a25d9041f31fe846, type: 3}
   - serializedVersion: 2
-    m_RefCount: 13
+    m_RefCount: 12
     m_Data: {fileID: 21300000, guid: b5b4b58682914ff18bdeb9b15c7e3f3b, type: 3}
   - serializedVersion: 2
     m_RefCount: 80
@@ -9175,7 +9145,7 @@ Tilemap:
     m_Data: {fileID: 21300000, guid: 1af776b934324e03a691fb8fab58718e, type: 3}
   m_TileMatrixArray:
   - serializedVersion: 2
-    m_RefCount: 688
+    m_RefCount: 685
     m_Data:
       e00: 1
       e01: 0
@@ -9195,7 +9165,7 @@ Tilemap:
       e33: 1
   m_TileColorArray:
   - serializedVersion: 2
-    m_RefCount: 688
+    m_RefCount: 685
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
@@ -9515,7 +9485,7 @@ Transform:
   m_GameObject: {fileID: 389910805}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 46.5, y: 22, z: 0}
+  m_LocalPosition: {x: 43.5, y: 22, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -9783,11 +9753,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 30010002, guid: 8d8f70b78a6d4da2a840c6c875124a58, type: 3}
       propertyPath: m_LocalScale.x
-      value: 2
+      value: 1.8
       objectReference: {fileID: 0}
     - target: {fileID: 30010002, guid: 8d8f70b78a6d4da2a840c6c875124a58, type: 3}
       propertyPath: m_LocalScale.y
-      value: 2
+      value: 1.8
       objectReference: {fileID: 0}
     - target: {fileID: 30010002, guid: 8d8f70b78a6d4da2a840c6c875124a58, type: 3}
       propertyPath: m_LocalPosition.x
@@ -9795,7 +9765,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 30010002, guid: 8d8f70b78a6d4da2a840c6c875124a58, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 17
+      value: 16.9
       objectReference: {fileID: 0}
     - target: {fileID: 30010002, guid: 8d8f70b78a6d4da2a840c6c875124a58, type: 3}
       propertyPath: m_LocalPosition.z

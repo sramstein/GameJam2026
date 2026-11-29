@@ -16,7 +16,7 @@ namespace Game
             "Map1_Room05_Lever",
             "Map1_Room06_Fan",
             "Map1_Room07_Counterweight",
-            "SampleScene",
+            "Map1_Room08_GrandFinal",
             "MechanicsTestRoom"
         };
 

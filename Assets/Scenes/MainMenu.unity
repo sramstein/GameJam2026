@@ -359,8 +359,8 @@ MonoBehaviour:
     sceneName: Map1_Room06_Fan
   - displayName: Niveau 7 - Counterweight
     sceneName: Map1_Room07_Counterweight
-  - displayName: SampleScene
-    sceneName: SampleScene
+  - displayName: Niveau 8 - Grand Final
+    sceneName: Map1_Room08_GrandFinal
   - displayName: Mechanics Test Room
     sceneName: MechanicsTestRoom
 --- !u!4 &300004
