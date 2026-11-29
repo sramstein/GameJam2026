@@ -361,6 +361,10 @@ MonoBehaviour:
     sceneName: Map1_Room07_Counterweight
   - displayName: Niveau 8 - Grand Final
     sceneName: Map1_Room08_GrandFinal
+  - displayName: Niveau 9 - Grand Final2
+    sceneName: Map1_Room09_GrandFinal2
+  - displayName: Niveau 10 - Grand Final3
+    sceneName: Map1_Room10_GrandFinal3
 --- !u!4 &300004
 Transform:
   m_ObjectHideFlags: 0

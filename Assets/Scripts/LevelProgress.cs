@@ -16,7 +16,9 @@ namespace Game
             "Map1_Room05_Lever",
             "Map1_Room06_Fan",
             "Map1_Room07_Counterweight",
-            "Map1_Room08_GrandFinal"
+            "Map1_Room08_GrandFinal",
+            "Map1_Room09_GrandFinal2",
+            "Map1_Room10_GrandFinal3"
         };
 
         public static int GetUnlockedIndex()

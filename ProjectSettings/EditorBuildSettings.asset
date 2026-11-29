@@ -32,6 +32,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Map1/Map1_Room08_GrandFinal.unity
     guid: eb99cab8e51342b6983610b9b6dc3d6f
+  - enabled: 1
+    path: Assets/Scenes/Map1/Map1_Room09_GrandFinal2.unity
+    guid: dca8e888b5794c46b2b8bb659c326bd3
+  - enabled: 1
+    path: Assets/Scenes/Map1/Map1_Room10_GrandFinal3.unity
+    guid: 5b019ce62bd74446bea3d4341c7286d5
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
