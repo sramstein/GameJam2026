@@ -17,7 +17,7 @@
         <ui:VisualElement class="blocks-modal main-menu__card">
             <ui:VisualElement class="main-menu__header">
                 <ui:VisualElement class="main-menu__badge main-menu__badge--watermelon"/>
-                <ui:Label name="game-title" text="Insert game name" class="main-menu__title"/>
+                <ui:Label name="game-title" text="Juicy Switch" class="main-menu__title"/>
                 <ui:VisualElement class="main-menu__badge main-menu__badge--strawberry"/>
             </ui:VisualElement>
             <ui:Label text="Choisir un niveau" class="blocks-header blocks-header--sm main-menu__subtitle"/>

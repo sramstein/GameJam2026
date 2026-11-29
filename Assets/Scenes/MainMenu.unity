@@ -343,7 +343,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a1b2c3d4e5f64789a0b1c2d3e4f50003, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Game.MainMenuController
-  gameTitle: Insert game name
+  gameTitle: Juicy Switch
   levels:
   - displayName: Niveau 1 - Pressure Plate
     sceneName: Map1_Room01_PressurePlate

@@ -19,7 +19,7 @@ namespace Game
             public string sceneName;
         }
 
-        [SerializeField] string gameTitle = "Insert game name";
+        [SerializeField] string gameTitle = "Juicy Switch";
         [SerializeField] List<LevelEntry> levels = new();
         [SerializeField] AudioClip menuMusicClip;
         [SerializeField, Range(0f, 1f)] float musicVolume = 0.6f;
